@@ -159,6 +159,31 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section id="tour" className="mx-auto max-w-6xl px-5 py-12">
+        <div className="grid items-center gap-8 lg:grid-cols-[1fr_2fr]">
+          <div>
+            <p className="text-xs font-bold tracking-[0.2em] text-accent uppercase">Видео · 1,5 минуты</p>
+            <h2 className="mt-3 font-display text-3xl font-bold md:text-4xl">Как устроен магазин</h2>
+            <p className="mt-4 leading-relaxed text-muted">
+              Каталог, корзина, регистрация и личный кабинет с заказами и избранным — коротко
+              показываем, как выбрать кофе и оформить заказ.
+            </p>
+            <Link href="/register" className="btn mt-6">Создать аккаунт</Link>
+          </div>
+          <video
+            controls
+            playsInline
+            preload="none"
+            poster="/video/zerno-tour-poster.jpg"
+            className="aspect-video w-full rounded-3xl border border-line bg-ink shadow-2xl shadow-ink/15"
+          >
+            <source src="/video/zerno-tour.mp4" type="video/mp4" />
+            Ваш браузер не поддерживает видео.{" "}
+            <a href="/video/zerno-tour.mp4">Скачать ролик</a>
+          </video>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-6xl px-5 py-12">
         <div className="grid gap-4 md:grid-cols-3">
           {PERKS.map((perk) => (
