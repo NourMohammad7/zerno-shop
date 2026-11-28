@@ -63,7 +63,7 @@ export default async function HomePage() {
               Хорошая чашка начинается{" "}
               <span className="text-[#e8a87c] italic">
                 <span className="shimmer pr-[0.1em]" style={{ "--shine": "#fff4e6" } as React.CSSProperties}>
-                  с зерна
+                  с&nbsp;зерна
                 </span>
               </span>
             </h1>

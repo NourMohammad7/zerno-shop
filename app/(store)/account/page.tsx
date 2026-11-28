@@ -1,0 +1,129 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { requireUser } from "@/lib/auth";
+import { formatDate, formatPrice, statusLabel } from "@/lib/format";
+import type { Order, OrderItem, OrderStatus } from "@/lib/types";
+import { RepeatOrder, type RepeatItem } from "./RepeatOrder";
+
+export const metadata: Metadata = { title: "Заказы" };
+
+type Row = Order & {
+  order_items: (OrderItem & {
+    products: (RepeatItem & { is_active: boolean }) | null;
+  })[];
+};
+
+const STATUS_STYLE: Record<OrderStatus, string> = {
+  new: "bg-accent/10 text-accent-dark",
+  confirmed: "bg-[#e8d9b5] text-[#6b5320]",
+  shipped: "bg-[#d9e4ea] text-[#30505f]",
+  done: "bg-leaf/15 text-leaf",
+  cancelled: "bg-line text-muted",
+};
+
+// Шкала прогресса: отменённый заказ показываем отдельно.
+const STEPS: OrderStatus[] = ["new", "confirmed", "shipped", "done"];
+
+export default async function OrdersPage() {
+  const { supabase, user } = await requireUser();
+  const { data } = await supabase
+    .from("orders")
+    .select("*, order_items(*, products(id, slug, name, price, art, color, image_url, stock, is_active))")
+    .eq("user_id", user.id) // админ видит все заказы — здесь только свои
+    .order("created_at", { ascending: false });
+
+  const orders = (data ?? []) as Row[];
+
+  if (orders.length === 0) {
+    return (
+      <div className="panel p-10 text-center">
+        <p className="font-display text-2xl font-semibold">Заказов пока нет</p>
+        <p className="mt-2 text-sm text-muted">
+          Здесь появятся заказы, оформленные после входа в аккаунт.
+        </p>
+        <Link href="/catalog" className="btn mt-6">Перейти в каталог</Link>
+      </div>
+    );
+  }
+
+  const spent = orders.filter((o) => o.status !== "cancelled").reduce((sum, o) => sum + o.total, 0);
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 gap-4 sm:max-w-md">
+        <div className="panel p-5">
+          <p className="text-xs font-semibold tracking-wide text-muted uppercase">Заказов</p>
+          <p className="mt-1 font-display text-3xl font-bold tabular-nums">{orders.length}</p>
+        </div>
+        <div className="panel p-5">
+          <p className="text-xs font-semibold tracking-wide text-muted uppercase">На сумму</p>
+          <p className="mt-1 font-display text-3xl font-bold tabular-nums">{formatPrice(spent)}</p>
+        </div>
+      </div>
+
+      {orders.map((order) => {
+        const step = STEPS.indexOf(order.status);
+        const repeatable = order.order_items
+          .map((item) => item.products && item.products.is_active && item.products.stock > 0
+            ? { ...item.products, qty: Math.min(item.qty, item.products.stock) }
+            : null)
+          .filter((item) => item !== null);
+
+        return (
+          <article key={order.id} className="panel p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-display text-xl font-semibold">Заказ № {order.number}</h2>
+                <p className="text-sm text-muted">{formatDate(order.created_at)}</p>
+              </div>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATUS_STYLE[order.status]}`}>
+                {statusLabel(order.status)}
+              </span>
+            </div>
+
+            {step >= 0 && (
+              <ol className="mt-5 grid grid-cols-4 gap-1.5" aria-label="Ход заказа">
+                {STEPS.map((s, i) => (
+                  <li key={s}>
+                    <span className={`block h-1.5 rounded-full ${i <= step ? "bg-leaf" : "bg-line"}`} />
+                    <span className={`mt-1.5 block text-[11px] font-semibold ${i <= step ? "text-ink" : "text-muted"}`}>
+                      {statusLabel(s)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+
+            <ul className="mt-5 divide-y divide-line border-y border-line text-sm">
+              {order.order_items.map((item) => (
+                <li key={item.id} className="flex justify-between gap-4 py-2.5">
+                  <span>
+                    {item.products?.is_active ? (
+                      <Link href={`/product/${item.products.slug}`} className="hover:text-accent">
+                        {item.name}
+                      </Link>
+                    ) : (
+                      item.name
+                    )}{" "}
+                    <span className="text-muted">× {item.qty}</span>
+                  </span>
+                  <span className="whitespace-nowrap tabular-nums">{formatPrice(item.price * item.qty)}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+              <p className="text-sm text-muted">
+                {order.address}
+              </p>
+              <div className="flex items-center gap-5">
+                <span className="text-lg font-bold tabular-nums">{formatPrice(order.total)}</span>
+                {repeatable.length > 0 && <RepeatOrder items={repeatable} />}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}

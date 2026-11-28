@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CartLink } from "@/components/CartLink";
+import { UserLink } from "@/components/UserLink";
 
 const NAV = [
   { href: "/catalog", label: "Каталог" },
@@ -25,6 +26,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
           </nav>
           <div className="flex items-center gap-4">
             <Link href="/catalog" className="nav-link text-sm font-semibold sm:hidden">Каталог</Link>
+            <UserLink />
             <CartLink />
           </div>
         </div>
@@ -53,7 +55,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
             {[
               { href: "/catalog", label: "Каталог" },
               { href: "/cart", label: "Корзина" },
-              { href: "/admin", label: "Админ-панель" },
+              { href: "/account", label: "Личный кабинет" },
             ].map((item) => (
               <Link key={item.href} href={item.href} className="nav-link hover:text-ink">
                 {item.label}

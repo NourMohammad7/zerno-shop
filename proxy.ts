@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Обновляет сессию Supabase для админки и не пускает в неё без входа.
+// Обновляет сессию Supabase и не пускает без входа в админку и личный кабинет.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -24,10 +24,19 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && request.nextUrl.pathname !== "/admin/login") {
+  const { pathname } = request.nextUrl;
+
+  if (!user && pathname.startsWith("/admin") && pathname !== "/admin/login") {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
     url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  if (!user && pathname.startsWith("/account")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = `?next=${encodeURIComponent(pathname)}`;
     return NextResponse.redirect(url);
   }
 
@@ -35,5 +44,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/account/:path*", "/checkout"],
 };

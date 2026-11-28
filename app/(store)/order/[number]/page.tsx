@@ -15,7 +15,10 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
         <span className="font-bold text-ink tabular-nums">№ {number.replace(/\D/g, "")}</span>. Мы
         позвоним в ближайшее время, чтобы подтвердить его и договориться о доставке.
       </p>
-      <Link href="/catalog" className="btn mt-9">Вернуться в каталог</Link>
+      <div className="mt-9 flex flex-wrap justify-center gap-3">
+        <Link href="/catalog" className="btn">Вернуться в каталог</Link>
+        <Link href="/account" className="btn-outline">Мои заказы</Link>
+      </div>
     </div>
   );
 }

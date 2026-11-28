@@ -64,3 +64,11 @@ export const ART_KINDS: { value: string; label: string }[] = [
   { value: "grinder", label: "Кофемолка" },
   { value: "cup", label: "Чашка" },
 ];
+
+export type Profile = {
+  id: string;
+  full_name: string;
+  phone: string;
+  address: string;
+  created_at: string;
+};

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/AddToCart";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { ProductArt } from "@/components/ProductArt";
 import { ProductCard } from "@/components/ProductCard";
 import { formatPrice } from "@/lib/format";
@@ -102,6 +103,7 @@ export default async function ProductPage({ params }: Props) {
               image_url: product.image_url,
             }}
           />
+          <FavoriteButton productId={product.id} variant="full" className="mt-3" />
 
           {product.description && (
             <p className="mt-9 border-t border-line pt-7 leading-relaxed whitespace-pre-line text-ink/85">

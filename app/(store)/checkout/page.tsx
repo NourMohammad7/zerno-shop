@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { cart, cartTotal, useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
+import { supabase, useSession } from "@/lib/session";
+import type { Profile } from "@/lib/types";
 import { placeOrder } from "./actions";
 
 export default function CheckoutPage() {
@@ -13,6 +15,32 @@ export default function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [done, setDone] = useState(false);
+  const { ready, user } = useSession();
+  const [profile, setProfile] = useState<Profile | null>(null);
+
+  // Вошедшему покупателю подставляем данные из профиля.
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    supabase()
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled) setProfile(data as Profile | null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  const prefill = {
+    name: profile?.full_name || String(user?.user_metadata?.full_name ?? ""),
+    phone: profile?.phone ?? "",
+    email: user?.email ?? "",
+    address: profile?.address ?? "",
+  };
 
   if (items.length === 0 && !done) {
     return (
@@ -50,24 +78,33 @@ export default function CheckoutPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 pt-12">
       <h1 className="font-display text-4xl font-bold md:text-5xl">Оформление заказа</h1>
+      {ready && !user && (
+        <p className="mt-4 text-sm text-muted">
+          <Link href="/login?next=/checkout" className="font-semibold text-accent underline-offset-4 hover:underline">
+            Войдите
+          </Link>
+          , чтобы заказ сохранился в личном кабинете, а данные подставились сами. Или оформите как гость.
+        </p>
+      )}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_340px]">
-        <form action={submit} className="grid gap-5 sm:grid-cols-2">
+        {/* key пересоздаёт форму, когда профиль загрузился, чтобы подставились значения. */}
+        <form key={profile ? "profile" : user ? "user" : "guest"} action={submit} className="grid gap-5 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="name">Имя</label>
-            <input id="name" name="name" required maxLength={120} autoComplete="name" className="input" />
+            <input id="name" name="name" defaultValue={prefill.name} required maxLength={120} autoComplete="name" className="input" />
           </div>
           <div>
             <label className="label" htmlFor="phone">Телефон</label>
-            <input id="phone" name="phone" type="tel" required minLength={3} maxLength={40} autoComplete="tel" className="input" />
+            <input id="phone" name="phone" defaultValue={prefill.phone} type="tel" required minLength={3} maxLength={40} autoComplete="tel" className="input" />
           </div>
           <div className="sm:col-span-2">
             <label className="label" htmlFor="email">Почта (необязательно)</label>
-            <input id="email" name="email" type="email" maxLength={200} autoComplete="email" className="input" />
+            <input id="email" name="email" defaultValue={prefill.email} type="email" maxLength={200} autoComplete="email" className="input" />
           </div>
           <div className="sm:col-span-2">
             <label className="label" htmlFor="address">Адрес доставки</label>
-            <input id="address" name="address" required maxLength={500} autoComplete="street-address" className="input" />
+            <input id="address" name="address" defaultValue={prefill.address} required maxLength={500} autoComplete="street-address" className="input" />
           </div>
           <div className="sm:col-span-2">
             <label className="label" htmlFor="comment">Комментарий (необязательно)</label>

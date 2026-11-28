@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatPrice } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { AddToCart } from "./AddToCart";
+import { FavoriteButton } from "./FavoriteButton";
 import { ProductArt } from "./ProductArt";
 
 export function ProductCard({ product }: { product: Product }) {
@@ -10,25 +11,28 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <article className="group flex flex-col">
-      <Link href={href} className="relative block">
-        <ProductArt
-          art={product.art}
-          color={product.color}
-          imageUrl={product.image_url}
-          name={product.name}
-          className="transition duration-500 ease-out group-hover:-translate-y-1.5 group-hover:shadow-2xl group-hover:shadow-ink/15"
-        />
-        {onSale && (
-          <span className="absolute top-3 left-3 rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-paper shadow-md">
-            −{Math.round((1 - product.price / product.old_price!) * 100)}%
-          </span>
-        )}
-        {product.stock > 0 && product.stock <= 5 && (
-          <span className="absolute top-3 right-3 rounded-full bg-paper/90 px-2.5 py-1 text-xs font-bold text-ink backdrop-blur">
-            Осталось {product.stock}
-          </span>
-        )}
-      </Link>
+      <div className="relative">
+        <Link href={href} className="block">
+          <ProductArt
+            art={product.art}
+            color={product.color}
+            imageUrl={product.image_url}
+            name={product.name}
+            className="transition duration-500 ease-out group-hover:-translate-y-1.5 group-hover:shadow-2xl group-hover:shadow-ink/15"
+          />
+          {onSale && (
+            <span className="absolute top-3 left-3 rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-paper shadow-md">
+              −{Math.round((1 - product.price / product.old_price!) * 100)}%
+            </span>
+          )}
+          {product.stock > 0 && product.stock <= 5 && (
+            <span className="absolute bottom-3 left-3 rounded-full bg-paper/90 px-2.5 py-1 text-xs font-bold text-ink backdrop-blur">
+              Осталось {product.stock}
+            </span>
+          )}
+        </Link>
+        <FavoriteButton productId={product.id} className="absolute top-3 right-3" />
+      </div>
       <div className="mt-4 flex flex-1 flex-col">
         <Link
           href={href}
@@ -36,7 +40,7 @@ export function ProductCard({ product }: { product: Product }) {
         >
           {product.name}
         </Link>
-        <p className="mt-1 text-sm text-muted">{product.subtitle}</p>
+        <p className="mt-1 text-sm text-muted">{product.subtitle.replace(/(\d) (?=\S)/g, "$1 ")}</p>
         <div className="mt-auto flex flex-col items-start gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-baseline gap-2 whitespace-nowrap">
             <span className="text-base font-bold tabular-nums">{formatPrice(product.price)}</span>

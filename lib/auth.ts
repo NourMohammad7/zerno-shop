@@ -13,3 +13,15 @@ export async function requireAdmin() {
 
   return { supabase, user };
 }
+
+// Возвращает клиент Supabase с сессией покупателя либо отправляет на вход.
+export async function requireUser(next = "/account") {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
+
+  return { supabase, user };
+}
