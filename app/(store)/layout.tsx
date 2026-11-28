@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminLink } from "@/components/AdminLink";
 import { CartLink } from "@/components/CartLink";
 import { UserLink } from "@/components/UserLink";
 
@@ -26,6 +27,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
           </nav>
           <div className="flex items-center gap-4">
             <Link href="/catalog" className="nav-link text-sm font-semibold sm:hidden">Каталог</Link>
+            <AdminLink className="nav-link hidden text-sm font-semibold text-accent hover:text-accent-dark md:inline" />
             <UserLink />
             <CartLink />
           </div>
@@ -61,6 +63,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
                 {item.label}
               </Link>
             ))}
+            <AdminLink className="nav-link text-accent hover:text-accent-dark" />
           </nav>
         </div>
       </footer>
