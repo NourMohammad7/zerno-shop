@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
-import { formatDate, formatPrice } from "@/lib/format";
+import { formatDate, formatPrice, totalsByCurrency } from "@/lib/format";
 import type { Order, Product } from "@/lib/types";
 import { StatusBadge } from "./ui";
 
@@ -10,7 +10,7 @@ export default async function DashboardPage() {
   const [{ data: orderRows }, { count: productCount }, { data: lowStock }] = await Promise.all([
     supabase
       .from("orders")
-      .select("id, number, customer_name, total, status, created_at")
+      .select("id, number, customer_name, total, currency, status, created_at")
       .order("created_at", { ascending: false })
       .limit(2000),
     supabase.from("products").select("id", { count: "exact", head: true }),
@@ -25,13 +25,22 @@ export default async function DashboardPage() {
 
   const orders = (orderRows ?? []) as Order[];
   const valid = orders.filter((o) => o.status !== "cancelled");
-  const revenue = valid.reduce((sum, o) => sum + o.total, 0);
+  // Выручка и средний чек — только по заказам в тенге; рублёвые (до перехода) — отдельной строкой.
+  const revenue = totalsByCurrency(valid);
+  const validKzt = valid.filter((o) => (o.currency ?? "KZT") === "KZT");
 
-  const stats = [
-    { label: "Выручка", value: formatPrice(revenue) },
+  const stats: { label: string; value: string; note?: string }[] = [
+    {
+      label: "Выручка",
+      value: formatPrice(revenue.KZT),
+      note: revenue.RUB > 0 ? `+ ${formatPrice(revenue.RUB, "RUB")} до перехода на тенге` : undefined,
+    },
     { label: "Заказов", value: String(valid.length) },
     { label: "Новых заказов", value: String(orders.filter((o) => o.status === "new").length) },
-    { label: "Средний чек", value: valid.length ? formatPrice(Math.round(revenue / valid.length)) : "—" },
+    {
+      label: "Средний чек",
+      value: validKzt.length ? formatPrice(Math.round(revenue.KZT / validKzt.length)) : "—",
+    },
     { label: "Товаров", value: String(productCount ?? 0) },
   ];
 
@@ -44,6 +53,7 @@ export default async function DashboardPage() {
           <div key={stat.label} className="panel p-4">
             <div className="text-xs font-semibold tracking-wide text-muted uppercase">{stat.label}</div>
             <div className="mt-2 text-2xl font-bold tabular-nums">{stat.value}</div>
+            {stat.note && <div className="mt-1 text-xs text-muted tabular-nums">{stat.note}</div>}
           </div>
         ))}
       </div>
@@ -69,7 +79,9 @@ export default async function DashboardPage() {
                     <td className="py-3">{order.customer_name}</td>
                     <td className="hidden py-3 text-muted sm:table-cell">{formatDate(order.created_at)}</td>
                     <td className="py-3"><StatusBadge status={order.status} /></td>
-                    <td className="px-5 py-3 text-right font-semibold tabular-nums">{formatPrice(order.total)}</td>
+                    <td className="px-5 py-3 text-right font-semibold tabular-nums">
+                      {formatPrice(order.total, order.currency)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

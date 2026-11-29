@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { supabase } from "./session";
 
 export type CartItem = {
   id: number;
@@ -81,6 +82,40 @@ export const cart = {
     write([]);
   },
 };
+
+/**
+ * Подтягивает из базы актуальные цены, названия и фото товаров в корзине.
+ * Корзина хранит цену на момент добавления, а заказ считается по цене из базы —
+ * без этого суммы в корзине и в заказе могли бы разойтись.
+ * Возвращает id позиций, у которых изменилась цена.
+ */
+export async function refreshCartPrices(): Promise<number[]> {
+  const items = read();
+  if (items.length === 0) return [];
+
+  const { data, error } = await supabase()
+    .from("products")
+    .select("id, name, price, image_url")
+    .in("id", items.map((i) => i.id));
+  if (error || !data) return [];
+
+  const fresh = new Map(data.map((p) => [p.id as number, p]));
+  const changed: number[] = [];
+  let dirty = false;
+
+  // Читаем заново: пока шёл запрос, покупатель мог изменить количество.
+  const next = read().map((item) => {
+    const p = fresh.get(item.id);
+    if (!p) return item; // товар скрыт — оформление само скажет, что он больше не продаётся
+    if (p.price !== item.price) changed.push(item.id);
+    if (p.price === item.price && p.name === item.name && p.image_url === item.image_url) return item;
+    dirty = true;
+    return { ...item, name: p.name, price: p.price, image_url: p.image_url };
+  });
+
+  if (dirty) write(next);
+  return changed;
+}
 
 export function cartTotal(items: CartItem[]) {
   return items.reduce((sum, i) => sum + i.price * i.qty, 0);

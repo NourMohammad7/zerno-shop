@@ -80,11 +80,11 @@ export function ProductForm({ product, categories }: { product?: Product; catego
           />
         </div>
         <div>
-          <label className="label" htmlFor="price">Цена, ₽</label>
+          <label className="label" htmlFor="price">Цена, ₸</label>
           <input id="price" name="price" type="number" min={0} step={1} required defaultValue={product?.price} className="input" />
         </div>
         <div>
-          <label className="label" htmlFor="old_price">Старая цена, ₽</label>
+          <label className="label" htmlFor="old_price">Старая цена, ₸</label>
           <input
             id="old_price"
             name="old_price"

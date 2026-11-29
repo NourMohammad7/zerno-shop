@@ -46,10 +46,10 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
               {order.order_items.map((item) => (
                 <tr key={item.id}>
                   <td className="px-5 py-3">{item.name}</td>
-                  <td className="py-3 text-right tabular-nums">{formatPrice(item.price)}</td>
+                  <td className="py-3 text-right tabular-nums">{formatPrice(item.price, order.currency)}</td>
                   <td className="py-3 text-right tabular-nums">{item.qty}</td>
                   <td className="px-5 py-3 text-right font-semibold tabular-nums">
-                    {formatPrice(item.price * item.qty)}
+                    {formatPrice(item.price * item.qty, order.currency)}
                   </td>
                 </tr>
               ))}
@@ -57,7 +57,9 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
             <tfoot className="border-t border-line">
               <tr>
                 <td colSpan={3} className="px-5 py-4 text-right text-muted">Итого</td>
-                <td className="px-5 py-4 text-right text-lg font-bold tabular-nums">{formatPrice(order.total)}</td>
+                <td className="px-5 py-4 text-right text-lg font-bold tabular-nums">
+                  {formatPrice(order.total, order.currency)}
+                </td>
               </tr>
             </tfoot>
           </table>

@@ -67,7 +67,7 @@ export default async function OrdersPage({
                   <td className="py-3 pr-4 whitespace-nowrap text-muted">{formatDate(order.created_at)}</td>
                   <td className="py-3 pr-4"><StatusBadge status={order.status} /></td>
                   <td className="px-5 py-3 text-right font-semibold whitespace-nowrap tabular-nums">
-                    {formatPrice(order.total)}
+                    {formatPrice(order.total, order.currency)}
                   </td>
                 </tr>
               ))}

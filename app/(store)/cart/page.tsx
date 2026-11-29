@@ -1,12 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ProductArt } from "@/components/ProductArt";
-import { cart, cartTotal, useCart } from "@/lib/cart";
+import { cart, cartTotal, refreshCartPrices, useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 
 export default function CartPage() {
   const items = useCart();
+  // id позиций, у которых при открытии корзины поменялась цена.
+  const [updated, setUpdated] = useState<Set<number>>(new Set());
+
+  useEffect(() => {
+    refreshCartPrices().then((ids) => {
+      if (ids.length) setUpdated(new Set(ids));
+    });
+  }, []);
 
   if (items.length === 0) {
     return (
@@ -21,6 +30,11 @@ export default function CartPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 pt-12">
       <h1 className="font-display text-4xl font-bold md:text-5xl">Корзина</h1>
+      {updated.size > 0 && (
+        <p role="status" className="mt-4 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm font-semibold text-accent-dark">
+          Цены некоторых товаров изменились — в корзине уже актуальные цены.
+        </p>
+      )}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_340px]">
         <ul className="divide-y divide-line border-y border-line">
@@ -38,7 +52,14 @@ export default function CartPage() {
                     {formatPrice(item.price * item.qty)}
                   </span>
                 </div>
-                <span className="text-sm text-muted tabular-nums">{formatPrice(item.price)} за штуку</span>
+                <span className="text-sm text-muted tabular-nums">
+                  {formatPrice(item.price)} за штуку
+                  {updated.has(item.id) && (
+                    <span className="ml-2 rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent-dark">
+                      Цена обновлена
+                    </span>
+                  )}
+                </span>
                 <div className="mt-auto flex items-center justify-between pt-3">
                   <div className="flex items-center rounded-full border border-ink/25">
                     <button

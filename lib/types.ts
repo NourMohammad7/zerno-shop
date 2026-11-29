@@ -26,6 +26,9 @@ export type Product = {
 
 export type OrderStatus = "new" | "confirmed" | "shipped" | "done" | "cancelled";
 
+// Валюта суммы заказа. Новые заказы — KZT; RUB — заказы, оформленные до перехода на тенге.
+export type Currency = "KZT" | "RUB";
+
 export type Order = {
   id: string;
   number: number;
@@ -35,6 +38,7 @@ export type Order = {
   address: string;
   comment: string | null;
   total: number;
+  currency: Currency;
   status: OrderStatus;
   created_at: string;
 };

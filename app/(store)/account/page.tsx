@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
-import { formatDate, formatPrice, statusLabel } from "@/lib/format";
+import { formatDate, formatPrice, statusLabel, totalsByCurrency } from "@/lib/format";
 import type { Order, OrderItem, OrderStatus } from "@/lib/types";
 import { RepeatOrder, type RepeatItem } from "./RepeatOrder";
 
@@ -46,7 +46,7 @@ export default async function OrdersPage() {
     );
   }
 
-  const spent = orders.filter((o) => o.status !== "cancelled").reduce((sum, o) => sum + o.total, 0);
+  const spent = totalsByCurrency(orders.filter((o) => o.status !== "cancelled"));
 
   return (
     <div className="space-y-6">
@@ -57,7 +57,12 @@ export default async function OrdersPage() {
         </div>
         <div className="panel p-5">
           <p className="text-xs font-semibold tracking-wide text-muted uppercase">На сумму</p>
-          <p className="mt-1 font-display text-3xl font-bold tabular-nums">{formatPrice(spent)}</p>
+          <p className="mt-1 font-display text-3xl font-bold tabular-nums">{formatPrice(spent.KZT)}</p>
+          {spent.RUB > 0 && (
+            <p className="mt-1 text-xs text-muted tabular-nums">
+              и {formatPrice(spent.RUB, "RUB")} — заказы до перехода на тенге
+            </p>
+          )}
         </div>
       </div>
 
@@ -107,7 +112,9 @@ export default async function OrdersPage() {
                     )}{" "}
                     <span className="text-muted">× {item.qty}</span>
                   </span>
-                  <span className="whitespace-nowrap tabular-nums">{formatPrice(item.price * item.qty)}</span>
+                  <span className="whitespace-nowrap tabular-nums">
+                    {formatPrice(item.price * item.qty, order.currency)}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -117,7 +124,7 @@ export default async function OrdersPage() {
                 {order.address}
               </p>
               <div className="flex items-center gap-5">
-                <span className="text-lg font-bold tabular-nums">{formatPrice(order.total)}</span>
+                <span className="text-lg font-bold tabular-nums">{formatPrice(order.total, order.currency)}</span>
                 {repeatable.length > 0 && <RepeatOrder items={repeatable} />}
               </div>
             </div>

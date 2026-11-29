@@ -1,9 +1,21 @@
-import { ORDER_STATUSES, type OrderStatus } from "./types";
+import { ORDER_STATUSES, type Currency, type OrderStatus } from "./types";
 
-const number = new Intl.NumberFormat("ru-RU");
+// ru-RU разделяет тысячи неразрывным пробелом: 6 500.
+const number = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
 
-export function formatPrice(value: number) {
-  return `${number.format(value)} ₽`;
+const SIGN: Record<Currency, string> = { KZT: "₸", RUB: "₽" };
+
+// Цены магазина — в тенге. RUB остался только у заказов, оформленных до перехода.
+// Между числом и знаком — неразрывный пробел, чтобы «₸» не уезжал на новую строку.
+export function formatPrice(value: number, currency: Currency = "KZT") {
+  return `${number.format(value)} ${SIGN[currency] ?? SIGN.KZT}`;
+}
+
+// Складывает суммы заказов отдельно по валютам: тенге и рубли не смешиваются.
+export function totalsByCurrency(orders: { total: number; currency?: Currency | null }[]) {
+  const totals: Record<Currency, number> = { KZT: 0, RUB: 0 };
+  for (const order of orders) totals[order.currency ?? "KZT"] += order.total;
+  return totals;
 }
 
 export function formatDate(value: string) {

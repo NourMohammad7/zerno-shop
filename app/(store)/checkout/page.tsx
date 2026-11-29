@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { cart, cartTotal, useCart } from "@/lib/cart";
+import { cart, cartTotal, refreshCartPrices, useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { supabase, useSession } from "@/lib/session";
 import type { Profile } from "@/lib/types";
@@ -17,6 +17,19 @@ export default function CheckoutPage() {
   const [done, setDone] = useState(false);
   const { ready, user } = useSession();
   const [profile, setProfile] = useState<Profile | null>(null);
+  // id позиций, у которых поменялась цена, — показываем пометку «Цена обновлена».
+  const [updated, setUpdated] = useState<Set<number>>(new Set());
+
+  const markUpdated = (ids: number[]) => {
+    if (ids.length) setUpdated((prev) => new Set([...prev, ...ids]));
+  };
+
+  // Актуальные цены при открытии страницы.
+  useEffect(() => {
+    refreshCartPrices().then((ids) => {
+      if (ids.length) setUpdated((prev) => new Set([...prev, ...ids]));
+    });
+  }, []);
 
   // Вошедшему покупателю подставляем данные из профиля.
   useEffect(() => {
@@ -55,6 +68,15 @@ export default function CheckoutPage() {
   function submit(form: FormData) {
     setError(null);
     startTransition(async () => {
+      // Ещё раз сверяем цены прямо перед оформлением: если поменялись —
+      // показываем новый итог и просим подтвердить заказ ещё раз.
+      const changed = await refreshCartPrices();
+      if (changed.length) {
+        markUpdated(changed);
+        setError("Цены изменились — проверьте новый итог и подтвердите заказ ещё раз.");
+        return;
+      }
+
       const result = await placeOrder(
         items.map((i) => ({ id: i.id, qty: i.qty })),
         {
@@ -64,8 +86,10 @@ export default function CheckoutPage() {
           address: String(form.get("address") ?? ""),
           comment: String(form.get("comment") ?? ""),
         },
+        cartTotal(items),
       );
       if ("error" in result) {
+        if (result.priceChanged) markUpdated(await refreshCartPrices());
         setError(result.error);
         return;
       }
@@ -134,6 +158,11 @@ export default function CheckoutPage() {
               <li key={item.id} className="flex justify-between gap-4">
                 <span>
                   {item.name} <span className="text-muted">× {item.qty}</span>
+                  {updated.has(item.id) && (
+                    <span className="mt-1 block w-fit rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent-dark">
+                      Цена обновлена
+                    </span>
+                  )}
                 </span>
                 <span className="font-semibold whitespace-nowrap tabular-nums">
                   {formatPrice(item.price * item.qty)}

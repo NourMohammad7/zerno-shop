@@ -25,12 +25,12 @@ export async function saveProduct(_prev: string | null, form: FormData): Promise
   if (!slug) return "Укажите адрес товара латиницей";
 
   const price = Number(form.get("price"));
-  if (!Number.isInteger(price) || price < 0) return "Цена — целое число рублей";
+  if (!Number.isInteger(price) || price < 0) return "Цена — целое число тенге";
 
   const oldRaw = String(form.get("old_price") ?? "").trim();
   const oldPrice = oldRaw ? Number(oldRaw) : null;
   if (oldPrice !== null && (!Number.isInteger(oldPrice) || oldPrice < 0)) {
-    return "Старая цена — целое число рублей";
+    return "Старая цена — целое число тенге";
   }
 
   const stock = Number(form.get("stock"));
