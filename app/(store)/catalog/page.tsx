@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
+import { cleanQuery, searchFilter } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
 import type { Category, Product } from "@/lib/types";
 
@@ -24,7 +25,8 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
 
   let query = supabase.from("products").select("*").eq("is_active", true);
   if (current) query = query.eq("category_id", current.id);
-  if (q.trim()) query = query.ilike("name", `%${q.trim()}%`);
+  // Как подсказки в шапке: по названию и вкусовым нотам.
+  if (cleanQuery(q)) query = query.or(searchFilter(q));
   if (sort === "cheap") query = query.order("price");
   else if (sort === "expensive") query = query.order("price", { ascending: false });
   else query = query.order("created_at", { ascending: false }).order("id");
@@ -67,7 +69,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           type="search"
           name="q"
           defaultValue={q}
-          placeholder="Поиск по названию"
+          placeholder="Название или вкус"
           className="input max-w-xs"
         />
         <select name="sort" defaultValue={sort} className="input w-auto">
