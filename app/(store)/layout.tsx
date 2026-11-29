@@ -1,33 +1,34 @@
 import Link from "next/link";
 import { AdminLink } from "@/components/AdminLink";
 import { CartLink } from "@/components/CartLink";
+import { MobileMenu } from "@/components/MobileMenu";
 import { UserLink } from "@/components/UserLink";
+import { getNavigation } from "@/lib/navigation";
 
-const NAV = [
-  { href: "/catalog", label: "Каталог" },
-  { href: "/catalog?category=coffee", label: "Кофе" },
-  { href: "/catalog?category=tea", label: "Чай" },
-  { href: "/catalog?category=brewing", label: "Заваривание" },
-];
+export default async function StoreLayout({ children }: { children: React.ReactNode }) {
+  // Один источник для шапки и мобильной шторки — категории и товары из базы.
+  const categories = await getNavigation();
 
-export default function StoreLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5">
-          <Link href="/" className="font-display text-2xl font-bold tracking-tight">
-            Зерно<span className="text-accent">.</span>
-          </Link>
-          <nav className="hidden items-center gap-7 text-sm font-semibold sm:flex">
-            {NAV.map((item) => (
-              <Link key={item.href} href={item.href} className="nav-link hover:text-accent">
-                {item.label}
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 md:gap-6">
+          <div className="flex items-center gap-1">
+            <MobileMenu categories={categories} />
+            <Link href="/" className="font-display text-2xl font-bold tracking-tight">
+              Зерно<span className="text-accent">.</span>
+            </Link>
+          </div>
+          <nav className="hidden items-center gap-5 text-sm font-semibold md:flex lg:gap-7">
+            <Link href="/catalog" className="nav-link hover:text-accent">Каталог</Link>
+            {categories.map((category) => (
+              <Link key={category.slug} href={category.href} className="nav-link hover:text-accent">
+                {category.label}
               </Link>
             ))}
           </nav>
           <div className="flex items-center gap-4">
-            <Link href="/catalog" className="nav-link text-sm font-semibold sm:hidden">Каталог</Link>
-            <AdminLink className="nav-link hidden text-sm font-semibold text-accent hover:text-accent-dark md:inline" />
+            <AdminLink className="nav-link hidden text-sm font-semibold text-accent hover:text-accent-dark lg:inline" />
             <UserLink />
             <CartLink />
           </div>
