@@ -40,9 +40,20 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-!.env.example
 .vercel
-.env*
 
 # supabase cli
 supabase/.temp
+
+# Бэкапы, дампы и скриншоты: в них личные данные покупателей — никогда не коммитим.
+# Миграции в supabase/migrations под эти правила не попадают и остаются в git.
+backups/
+*backup*.sql
+*dump*.sql
+*.dump
+rollback-*.sql
+screenshots/
+battlenet-screens/
+
+# Пример переменных окружения можно коммитить (правило стоит после .env*).
+!.env.example
