@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { AccountMenu } from "@/components/AccountMenu";
 import { AdminLink } from "@/components/AdminLink";
 import { CartLink } from "@/components/CartLink";
 import { MobileMenu } from "@/components/MobileMenu";
-import { UserLink } from "@/components/UserLink";
 import { getNavigation } from "@/lib/navigation";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
@@ -28,8 +28,8 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             ))}
           </nav>
           <div className="flex items-center gap-4">
-            <AdminLink className="nav-link hidden text-sm font-semibold text-accent hover:text-accent-dark lg:inline" />
-            <UserLink />
+            {/* Аккаунт: от 768 px — выпадающее меню, на телефоне — внизу шторки. */}
+            <AccountMenu />
             <CartLink />
           </div>
         </div>
