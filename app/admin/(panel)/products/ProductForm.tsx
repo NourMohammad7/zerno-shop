@@ -4,13 +4,33 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { ProductArt } from "@/components/ProductArt";
 import { createClient } from "@/lib/supabase/client";
-import { ART_KINDS, type Category, type Product } from "@/lib/types";
+import { ART_KINDS, sortedVariants, type Category, type Product } from "@/lib/types";
 import { saveProduct } from "../actions";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
+// Строка фасовки в форме: числа держим строками, пока админ печатает.
+type VariantRow = { key: string; id?: number; label: string; price: string; old_price: string; stock: string };
+
+const toRow = (v: { id?: number; label: string | null; price: number; old_price: number | null; stock: number }): VariantRow => ({
+  key: v.id ? `v${v.id}` : crypto.randomUUID(),
+  id: v.id,
+  label: v.label ?? "",
+  price: String(v.price),
+  old_price: v.old_price === null ? "" : String(v.old_price),
+  stock: String(v.stock),
+});
+
 export function ProductForm({ product, categories }: { product?: Product; categories: Category[] }) {
   const [error, action, pending] = useActionState(saveProduct, null);
+  const [rows, setRows] = useState<VariantRow[]>(() => {
+    const existing = product ? sortedVariants(product) : [];
+    return existing.length
+      ? existing.map(toRow)
+      : [toRow({ label: null, price: product?.price ?? 0, old_price: product?.old_price ?? null, stock: product?.stock ?? 0 })];
+  });
+  const setRow = (key: string, patch: Partial<VariantRow>) =>
+    setRows((list) => list.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const [name, setName] = useState(product?.name ?? "");
   const [art, setArt] = useState(product?.art ?? "bag");
   const [color, setColor] = useState(product?.color ?? "#b4532a");
@@ -64,7 +84,7 @@ export function ProductForm({ product, categories }: { product?: Product; catego
             name="subtitle"
             maxLength={200}
             defaultValue={product?.subtitle}
-            placeholder="Карамель, красное яблоко · 250 г"
+            placeholder="Карамель, красное яблоко"
             className="input"
           />
         </div>
@@ -79,27 +99,51 @@ export function ProductForm({ product, categories }: { product?: Product; catego
             className="input"
           />
         </div>
-        <div>
-          <label className="label" htmlFor="price">Цена, ₸</label>
-          <input id="price" name="price" type="number" min={0} step={1} required defaultValue={product?.price} className="input" />
-        </div>
-        <div>
-          <label className="label" htmlFor="old_price">Старая цена, ₸</label>
+        <fieldset className="sm:col-span-2">
+          <legend className="label">Фасовки и цены, ₸</legend>
+          <p className="mb-3 text-xs text-muted">
+            У каждой фасовки своя цена и остаток. На сайте у товара будет цена «от» самой дешёвой.
+            Если фасовка одна, подпись можно не заполнять.
+          </p>
           <input
-            id="old_price"
-            name="old_price"
-            type="number"
-            min={0}
-            step={1}
-            defaultValue={product?.old_price ?? ""}
-            placeholder="Если есть скидка"
-            className="input"
+            type="hidden"
+            name="variants"
+            value={JSON.stringify(rows.map((r) => ({ id: r.id, label: r.label, price: r.price, old_price: r.old_price, stock: r.stock })))}
           />
-        </div>
-        <div>
-          <label className="label" htmlFor="stock">Остаток, шт.</label>
-          <input id="stock" name="stock" type="number" min={0} step={1} required defaultValue={product?.stock ?? 0} className="input" />
-        </div>
+          <div className="space-y-2">
+            <div className="hidden grid-cols-[1fr_1fr_1fr_1fr_auto] gap-2 text-xs font-semibold text-muted sm:grid">
+              <span>Фасовка</span><span>Цена</span><span>Старая цена</span><span>Остаток, шт.</span><span className="w-9" />
+            </div>
+            {rows.map((row, i) => (
+              <div key={row.key} className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_1fr_1fr_auto]">
+                <input aria-label={`Фасовка ${i + 1}`} value={row.label} onChange={(e) => setRow(row.key, { label: e.target.value })} placeholder="250 г" maxLength={40} className="input" />
+                <input aria-label={`Цена ${i + 1}`} value={row.price} onChange={(e) => setRow(row.key, { price: e.target.value })} type="number" min={0} step={100} required className="input" />
+                <input aria-label={`Старая цена ${i + 1}`} value={row.old_price} onChange={(e) => setRow(row.key, { old_price: e.target.value })} type="number" min={0} step={100} placeholder="скидка" className="input" />
+                <input aria-label={`Остаток ${i + 1}`} value={row.stock} onChange={(e) => setRow(row.key, { stock: e.target.value })} type="number" min={0} step={1} required className="input" />
+                <button
+                  type="button"
+                  aria-label={`Удалить фасовку ${i + 1}`}
+                  disabled={rows.length === 1}
+                  onClick={() => setRows((list) => list.filter((r) => r.key !== row.key))}
+                  className="h-[42px] w-9 cursor-pointer rounded-xl text-lg text-muted hover:text-accent disabled:cursor-default disabled:opacity-30"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setRows((list) => [...list, toRow({ label: null, price: 0, old_price: null, stock: 0 })])}
+            className="mt-3 cursor-pointer text-sm font-semibold text-accent underline-offset-4 hover:underline"
+          >
+            + Добавить фасовку
+          </button>
+        </fieldset>
+        <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold sm:col-span-2">
+          <input type="checkbox" name="grinds" defaultChecked={Boolean(product?.grind_options)} className="h-4 w-4 accent-ink" />
+          Выбор помола (в зёрнах, эспрессо, фильтр, турка) — для кофе
+        </label>
         <div>
           <label className="label" htmlFor="category_id">Категория</label>
           <select id="category_id" name="category_id" defaultValue={product?.category_id ?? ""} className="input">

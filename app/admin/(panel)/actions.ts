@@ -8,6 +8,13 @@ import { ART_KINDS, ORDER_STATUSES } from "@/lib/types";
 
 // Права проверяются дважды: здесь и политиками RLS в базе.
 
+// «250 г» → 250, «1 кг» → 1000; для «1 шт.» и пустой подписи — null.
+function gramsOf(label: string | null) {
+  const m = label?.replace(",", ".").match(/^(\d+(?:\.\d+)?)\s*(г|кг)\b/i);
+  if (!m) return null;
+  return Math.round(Number(m[1]) * (m[2].toLowerCase() === "кг" ? 1000 : 1));
+}
+
 export async function signOut() {
   const { supabase } = await requireAdmin();
   await supabase.auth.signOut();
@@ -24,17 +31,31 @@ export async function saveProduct(_prev: string | null, form: FormData): Promise
   const slug = slugify(String(form.get("slug") ?? "").trim() || name);
   if (!slug) return "Укажите адрес товара латиницей";
 
-  const price = Number(form.get("price"));
-  if (!Number.isInteger(price) || price < 0) return "Цена — целое число тенге";
-
-  const oldRaw = String(form.get("old_price") ?? "").trim();
-  const oldPrice = oldRaw ? Number(oldRaw) : null;
-  if (oldPrice !== null && (!Number.isInteger(oldPrice) || oldPrice < 0)) {
-    return "Старая цена — целое число тенге";
+  // Фасовки: у каждой своя цена, старая цена и остаток.
+  let raw: unknown;
+  try {
+    raw = JSON.parse(String(form.get("variants") ?? "[]"));
+  } catch {
+    return "Не удалось прочитать фасовки";
   }
-
-  const stock = Number(form.get("stock"));
-  if (!Number.isInteger(stock) || stock < 0) return "Остаток — целое неотрицательное число";
+  if (!Array.isArray(raw) || raw.length === 0) return "Добавьте хотя бы одну фасовку";
+  if (raw.length > 10) return "Не больше 10 фасовок";
+  const variants: { id: number | null; label: string | null; price: number; old_price: number | null; stock: number }[] = [];
+  for (const [i, r] of raw.entries()) {
+    const n = i + 1;
+    const label = String(r?.label ?? "").trim().slice(0, 40) || null;
+    const price = Number(r?.price);
+    const oldRaw = String(r?.old_price ?? "").trim();
+    const oldPrice = oldRaw ? Number(oldRaw) : null;
+    const stock = Number(r?.stock);
+    if (!Number.isInteger(price) || price < 0) return `Фасовка ${n}: цена — целое число тенге`;
+    if (oldPrice !== null && (!Number.isInteger(oldPrice) || oldPrice < 0)) return `Фасовка ${n}: старая цена — целое число тенге`;
+    if (!Number.isInteger(stock) || stock < 0) return `Фасовка ${n}: остаток — целое неотрицательное число`;
+    if (raw.length > 1 && !label) return `Фасовка ${n}: укажите подпись, например «250 г»`;
+    variants.push({ id: Number(r?.id) || null, label, price, old_price: oldPrice, stock });
+  }
+  const labels = variants.map((v) => v.label ?? "");
+  if (new Set(labels).size !== labels.length) return "Подписи фасовок не должны повторяться";
 
   const imageUrl = String(form.get("image_url") ?? "").trim();
   if (imageUrl && !imageUrl.startsWith("https://")) return "Ссылка на фото должна начинаться с https://";
@@ -47,9 +68,7 @@ export async function saveProduct(_prev: string | null, form: FormData): Promise
     slug,
     subtitle: String(form.get("subtitle") ?? "").trim(),
     description: String(form.get("description") ?? "").trim(),
-    price,
-    old_price: oldPrice,
-    stock,
+    grind_options: form.get("grinds") === "on" ? ["beans", "espresso", "filter", "turka"] : null,
     category_id: Number(form.get("category_id")) || null,
     is_active: form.get("is_active") === "on",
     is_featured: form.get("is_featured") === "on",
@@ -58,14 +77,42 @@ export async function saveProduct(_prev: string | null, form: FormData): Promise
     image_url: imageUrl || null,
   };
 
-  const { error } = id
-    ? await supabase.from("products").update(row).eq("id", id)
-    : await supabase.from("products").insert(row);
+  // Цена «от», старая цена и остаток товара база считает из фасовок сама (триггер);
+  // при создании ставим их сразу, потому что колонка цены обязательна.
+  const cheapest = [...variants].sort((a, b) => a.price - b.price)[0];
+  const saved = id
+    ? await supabase.from("products").update(row).eq("id", id).select("id").single()
+    : await supabase
+        .from("products")
+        .insert({ ...row, price: cheapest.price, old_price: cheapest.old_price, stock: 0 })
+        .select("id")
+        .single();
 
-  if (error) {
-    if (error.code === "23505") return "Товар с таким адресом уже есть — измените адрес";
-    console.error("saveProduct failed", error);
+  if (saved.error) {
+    if (saved.error.code === "23505") return "Товар с таким адресом уже есть — измените адрес";
+    console.error("saveProduct failed", saved.error);
     return "Не удалось сохранить товар";
+  }
+  const productId = saved.data.id as number;
+
+  // Синхронизируем фасовки: удалённые — удаляем (в старых заказах останется снимок),
+  // существующие — обновляем, новые — добавляем.
+  const { data: current } = await supabase.from("product_variants").select("id").eq("product_id", productId);
+  const keep = new Set(variants.map((v) => v.id).filter(Boolean));
+  const toDelete = (current ?? []).map((v) => v.id as number).filter((vid) => !keep.has(vid));
+  if (toDelete.length) {
+    const { error } = await supabase.from("product_variants").delete().in("id", toDelete);
+    if (error) return "Не удалось удалить фасовку";
+  }
+  for (const [sort, v] of variants.entries()) {
+    const fields = { label: v.label, grams: gramsOf(v.label), price: v.price, old_price: v.old_price, stock: v.stock, sort };
+    const { error } = v.id
+      ? await supabase.from("product_variants").update(fields).eq("id", v.id).eq("product_id", productId)
+      : await supabase.from("product_variants").insert({ ...fields, product_id: productId });
+    if (error) {
+      console.error("saveProduct variant failed", error);
+      return error.code === "23505" ? "Подписи фасовок не должны повторяться" : "Не удалось сохранить фасовки";
+    }
   }
 
   redirect("/admin/products");

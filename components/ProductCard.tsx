@@ -43,25 +43,35 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="mt-1 text-sm text-muted">{product.subtitle.replace(/(\d) (?=\S)/g, "$1 ")}</p>
         <div className="mt-auto flex flex-col items-start gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-baseline gap-2 whitespace-nowrap">
-            <span className="text-base font-bold tabular-nums">{formatPrice(product.price)}</span>
+            <span className="text-base font-bold tabular-nums">
+              {product.variants_count > 1 && <span className="font-normal text-muted">от </span>}
+              {formatPrice(product.price)}
+            </span>
             {onSale && (
               <span className="text-sm text-muted line-through tabular-nums">
                 {formatPrice(product.old_price!)}
               </span>
             )}
           </div>
-          <AddToCart
-            stock={product.stock}
-            product={{
-              id: product.id,
-              slug: product.slug,
-              name: product.name,
-              price: product.price,
-              art: product.art,
-              color: product.color,
-              image_url: product.image_url,
-            }}
-          />
+          {/* Если нужно выбрать вес или помол — ведём на страницу товара. */}
+          {product.variants_count > 1 || product.grind_options ? (
+            <Link href={href} className={`btn btn-sm whitespace-nowrap ${product.stock < 1 ? "pointer-events-none opacity-50" : ""}`}>
+              {product.stock < 1 ? "Нет в наличии" : "Выбрать"}
+            </Link>
+          ) : (
+            <AddToCart
+              stock={product.stock}
+              product={{
+                id: product.id,
+                slug: product.slug,
+                name: product.name,
+                price: product.price,
+                art: product.art,
+                color: product.color,
+                image_url: product.image_url,
+              }}
+            />
+          )}
         </div>
       </div>
     </article>

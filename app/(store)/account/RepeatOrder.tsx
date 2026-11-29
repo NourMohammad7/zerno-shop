@@ -5,14 +5,25 @@ import { cart, type CartItem } from "@/lib/cart";
 
 export type RepeatItem = Omit<CartItem, "qty"> & { stock: number };
 
-/** Кладёт в корзину то, что ещё продаётся, по текущим ценам. */
+/** Кладёт в корзину то, что ещё продаётся, — ту же фасовку и помол по текущим ценам. */
 export function RepeatOrder({ items }: { items: (RepeatItem & { qty: number })[] }) {
   const router = useRouter();
 
   function repeat() {
     for (const item of items) {
       cart.add(
-        { id: item.id, slug: item.slug, name: item.name, price: item.price, art: item.art, color: item.color, image_url: item.image_url },
+        {
+          id: item.id,
+          variantId: item.variantId,
+          variantLabel: item.variantLabel,
+          grind: item.grind,
+          slug: item.slug,
+          name: item.name,
+          price: item.price,
+          art: item.art,
+          color: item.color,
+          image_url: item.image_url,
+        },
         item.qty,
       );
     }

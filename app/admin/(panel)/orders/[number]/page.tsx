@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { formatDate, formatPrice } from "@/lib/format";
+import { formatDate, formatPrice, variantText } from "@/lib/format";
 import { ORDER_STATUSES, type Order, type OrderItem } from "@/lib/types";
 import { setOrderStatus } from "../../actions";
 import { AutoSubmitSelect, StatusBadge } from "../../ui";
@@ -45,7 +45,14 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
             <tbody className="divide-y divide-line border-t border-line">
               {order.order_items.map((item) => (
                 <tr key={item.id}>
-                  <td className="px-5 py-3">{item.name}</td>
+                  <td className="px-5 py-3">
+                    {item.name}
+                    {variantText(item.variant_label, item.grind) && (
+                      <span className="block text-xs font-semibold text-muted">
+                        {variantText(item.variant_label, item.grind)}
+                      </span>
+                    )}
+                  </td>
                   <td className="py-3 text-right tabular-nums">{formatPrice(item.price, order.currency)}</td>
                   <td className="py-3 text-right tabular-nums">{item.qty}</td>
                   <td className="px-5 py-3 text-right font-semibold tabular-nums">

@@ -59,7 +59,13 @@ export default async function ProductsPage() {
                     </Link>
                   </td>
                   <td className="py-3 pr-4 text-muted">{product.categories?.name ?? "—"}</td>
-                  <td className="py-3 text-right whitespace-nowrap tabular-nums">{formatPrice(product.price)}</td>
+                  <td className="py-3 text-right whitespace-nowrap tabular-nums">
+                    {product.variants_count > 1 && <span className="text-muted">от </span>}
+                    {formatPrice(product.price)}
+                    {product.variants_count > 1 && (
+                      <span className="block text-xs text-muted">{product.variants_count} фасовки</span>
+                    )}
+                  </td>
                   <td className={`py-3 pr-6 text-right tabular-nums ${product.stock <= 5 ? "font-bold text-accent" : ""}`}>
                     {product.stock}
                   </td>

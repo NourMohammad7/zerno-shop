@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ProductArt } from "@/components/ProductArt";
-import { cart, cartTotal, refreshCartPrices, useCart } from "@/lib/cart";
-import { formatPrice } from "@/lib/format";
+import { cart, cartKey, cartTotal, refreshCartPrices, useCart } from "@/lib/cart";
+import { formatPrice, variantText } from "@/lib/format";
 
 export default function CartPage() {
   const items = useCart();
-  // id позиций, у которых при открытии корзины поменялась цена.
-  const [updated, setUpdated] = useState<Set<number>>(new Set());
+  // Строки, у которых при открытии корзины поменялась цена.
+  const [updated, setUpdated] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    refreshCartPrices().then((ids) => {
-      if (ids.length) setUpdated(new Set(ids));
+    refreshCartPrices().then((keys) => {
+      if (keys.length) setUpdated(new Set(keys));
     });
   }, []);
 
@@ -38,8 +38,11 @@ export default function CartPage() {
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_340px]">
         <ul className="divide-y divide-line border-y border-line">
-          {items.map((item) => (
-            <li key={item.id} className="flex gap-4 py-5">
+          {items.map((item) => {
+            const key = cartKey(item);
+            const detail = variantText(item.variantLabel, item.grind);
+            return (
+            <li key={key} className="flex gap-4 py-5">
               <Link href={`/product/${item.slug}`} className="w-24 shrink-0">
                 <ProductArt art={item.art} color={item.color} imageUrl={item.image_url} name={item.name} />
               </Link>
@@ -52,9 +55,10 @@ export default function CartPage() {
                     {formatPrice(item.price * item.qty)}
                   </span>
                 </div>
+                {detail && <span className="text-sm font-semibold text-ink/80">{detail}</span>}
                 <span className="text-sm text-muted tabular-nums">
                   {formatPrice(item.price)} за штуку
-                  {updated.has(item.id) && (
+                  {updated.has(key) && (
                     <span className="ml-2 rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent-dark">
                       Цена обновлена
                     </span>
@@ -65,7 +69,7 @@ export default function CartPage() {
                     <button
                       aria-label="Меньше"
                       className="h-9 w-9 cursor-pointer"
-                      onClick={() => cart.setQty(item.id, item.qty - 1)}
+                      onClick={() => cart.setQty(key, item.qty - 1)}
                     >
                       −
                     </button>
@@ -73,21 +77,22 @@ export default function CartPage() {
                     <button
                       aria-label="Больше"
                       className="h-9 w-9 cursor-pointer"
-                      onClick={() => cart.setQty(item.id, item.qty + 1)}
+                      onClick={() => cart.setQty(key, item.qty + 1)}
                     >
                       +
                     </button>
                   </div>
                   <button
                     className="cursor-pointer text-sm text-muted underline underline-offset-4 hover:text-accent"
-                    onClick={() => cart.remove(item.id)}
+                    onClick={() => cart.remove(key)}
                   >
                     Удалить
                   </button>
                 </div>
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
 
         <aside className="panel h-fit p-6">

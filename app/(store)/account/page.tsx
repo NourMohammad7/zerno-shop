@@ -1,17 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
-import { formatDate, formatPrice, statusLabel, totalsByCurrency } from "@/lib/format";
-import type { Order, OrderItem, OrderStatus } from "@/lib/types";
+import { formatDate, formatPrice, statusLabel, totalsByCurrency, variantText } from "@/lib/format";
+import type { Order, OrderItem, OrderStatus, Product, ProductVariant } from "@/lib/types";
 import { RepeatOrder, type RepeatItem } from "./RepeatOrder";
 
 export const metadata: Metadata = { title: "Заказы" };
 
 type Row = Order & {
   order_items: (OrderItem & {
-    products: (RepeatItem & { is_active: boolean }) | null;
+    products: Pick<Product, "id" | "slug" | "name" | "price" | "art" | "color" | "image_url" | "stock" | "is_active"> | null;
+    product_variants: Pick<ProductVariant, "id" | "label" | "price" | "stock"> | null;
   })[];
 };
+
+// Что из заказа можно положить в корзину снова: та же фасовка и помол по текущей цене.
+// Старые позиции без фасовки — товар целиком (корзина подставит первую фасовку).
+function repeatLine(item: Row["order_items"][number]): (RepeatItem & { qty: number }) | null {
+  const p = item.products;
+  if (!p || !p.is_active) return null;
+  const v = item.product_variants;
+  const base = { id: p.id, slug: p.slug, name: p.name, art: p.art, color: p.color, image_url: p.image_url };
+  if (v) {
+    if (v.stock < 1) return null;
+    return { ...base, variantId: v.id, variantLabel: v.label, grind: item.grind, price: v.price, stock: v.stock, qty: Math.min(item.qty, v.stock) };
+  }
+  if (p.stock < 1) return null;
+  return { ...base, price: p.price, stock: p.stock, qty: Math.min(item.qty, p.stock) };
+}
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
   new: "bg-accent/10 text-accent-dark",
@@ -28,7 +44,9 @@ export default async function OrdersPage() {
   const { supabase, user } = await requireUser();
   const { data } = await supabase
     .from("orders")
-    .select("*, order_items(*, products(id, slug, name, price, art, color, image_url, stock, is_active))")
+    .select(
+      "*, order_items(*, products(id, slug, name, price, art, color, image_url, stock, is_active), product_variants(id, label, price, stock))",
+    )
     .eq("user_id", user.id) // админ видит все заказы — здесь только свои
     .order("created_at", { ascending: false });
 
@@ -68,11 +86,7 @@ export default async function OrdersPage() {
 
       {orders.map((order) => {
         const step = STEPS.indexOf(order.status);
-        const repeatable = order.order_items
-          .map((item) => item.products && item.products.is_active && item.products.stock > 0
-            ? { ...item.products, qty: Math.min(item.qty, item.products.stock) }
-            : null)
-          .filter((item) => item !== null);
+        const repeatable = order.order_items.map(repeatLine).filter((item) => item !== null);
 
         return (
           <article key={order.id} className="panel p-6">
@@ -111,6 +125,9 @@ export default async function OrdersPage() {
                       item.name
                     )}{" "}
                     <span className="text-muted">× {item.qty}</span>
+                    {variantText(item.variant_label, item.grind) && (
+                      <span className="block text-xs text-muted">{variantText(item.variant_label, item.grind)}</span>
+                    )}
                   </span>
                   <span className="whitespace-nowrap tabular-nums">
                     {formatPrice(item.price * item.qty, order.currency)}

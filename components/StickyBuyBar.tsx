@@ -10,6 +10,8 @@ type Props = {
   targetId: string;
   product: Omit<CartItem, "qty">;
   stock: number;
+  /** Выбранная фасовка и помол, например «1 кг · Эспрессо». */
+  detail?: string;
 };
 
 /**
@@ -17,7 +19,7 @@ type Props = {
  * «В корзину» ушла вверх за экран, и прячется, когда показался футер,
  * чтобы не закрывать его. На широком экране не показывается.
  */
-export function StickyBuyBar({ targetId, product, stock }: Props) {
+export function StickyBuyBar({ targetId, product, stock, detail }: Props) {
   const [pastButton, setPastButton] = useState(false);
   const [footerVisible, setFooterVisible] = useState(false);
 
@@ -26,18 +28,25 @@ export function StickyBuyBar({ targetId, product, stock }: Props) {
     const footer = document.querySelector("footer");
     if (!target) return;
 
-    // Кнопка ушла именно вверх: её нижний край выше верха экрана.
-    const buttonObserver = new IntersectionObserver(([entry]) => {
-      setPastButton(!entry.isIntersecting && entry.boundingClientRect.bottom < 0);
-    });
-    buttonObserver.observe(target);
-
-    const footerObserver = new IntersectionObserver(([entry]) => setFooterVisible(entry.isIntersecting));
-    if (footer) footerObserver.observe(footer);
-
+    // Считаем по положению на экране, а не через IntersectionObserver: тот молчит,
+    // если страницу перескочили сразу с «кнопка ниже экрана» на «кнопка выше экрана»
+    // (быстрый скролл, клавиша End, возврат назад с восстановлением прокрутки).
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setPastButton(target.getBoundingClientRect().bottom < 0);
+      setFooterVisible(footer ? footer.getBoundingClientRect().top < window.innerHeight : false);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
     return () => {
-      buttonObserver.disconnect();
-      footerObserver.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, [targetId]);
 
@@ -57,7 +66,10 @@ export function StickyBuyBar({ targetId, product, stock }: Props) {
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-base font-semibold">{product.name}</p>
-            <p className="text-sm font-bold text-[#e8a87c] tabular-nums">{formatPrice(product.price)}</p>
+            <p className="text-sm tabular-nums">
+              <span className="font-bold text-[#e8a87c]">{formatPrice(product.price)}</span>
+              {detail && <span className="text-paper/70"> · {detail}</span>}
+            </p>
           </div>
           <AddToCart large accent stock={stock} product={product} className="shrink-0" />
         </div>

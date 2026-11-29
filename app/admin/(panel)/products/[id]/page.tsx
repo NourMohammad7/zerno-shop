@@ -9,7 +9,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
 
   const { supabase } = await requireAdmin();
   const [{ data: product }, { data: categories }] = await Promise.all([
-    supabase.from("products").select("*").eq("id", Number(id)).maybeSingle(),
+    supabase.from("products").select("*, product_variants(*)").eq("id", Number(id)).maybeSingle(),
     supabase.from("categories").select("*").order("sort"),
   ]);
   if (!product) notFound();

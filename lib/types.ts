@@ -21,8 +21,39 @@ export type Product = {
   color: string;
   image_url: string | null;
   created_at: string;
+  /** Варианты помола (только у кофе); первый — по умолчанию. */
+  grind_options: Grind[] | null;
+  /** Сколько фасовок; price/old_price/stock товара считает база из вариантов. */
+  variants_count: number;
   categories?: { slug: string; name: string } | null;
+  product_variants?: ProductVariant[];
 };
+
+/** Фасовка товара: у каждой своя цена, старая цена и остаток. */
+export type ProductVariant = {
+  id: number;
+  product_id: number;
+  label: string | null;
+  grams: number | null;
+  price: number;
+  old_price: number | null;
+  stock: number;
+  sort: number;
+};
+
+export type Grind = "beans" | "espresso" | "filter" | "turka";
+
+export const GRINDS: { value: Grind; label: string }[] = [
+  { value: "beans", label: "В зёрнах" },
+  { value: "espresso", label: "Эспрессо" },
+  { value: "filter", label: "Фильтр" },
+  { value: "turka", label: "Турка" },
+];
+
+/** Варианты товара по порядку (фасовки идут от меньшей к большей). */
+export function sortedVariants(product: Pick<Product, "product_variants">) {
+  return [...(product.product_variants ?? [])].sort((a, b) => a.sort - b.sort || a.id - b.id);
+}
 
 export type OrderStatus = "new" | "confirmed" | "shipped" | "done" | "cancelled";
 
@@ -47,6 +78,10 @@ export type OrderItem = {
   id: number;
   order_id: string;
   product_id: number | null;
+  /** Фасовка и помол на момент покупки; у старых заказов (№ 1003) — null. */
+  variant_id: number | null;
+  variant_label: string | null;
+  grind: Grind | null;
   name: string;
   price: number;
   qty: number;

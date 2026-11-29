@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { cart, cartTotal, refreshCartPrices, useCart } from "@/lib/cart";
-import { formatPrice } from "@/lib/format";
+import { cart, cartKey, cartTotal, refreshCartPrices, useCart } from "@/lib/cart";
+import { formatPrice, variantText } from "@/lib/format";
 import { supabase, useSession } from "@/lib/session";
 import type { Profile } from "@/lib/types";
 import { placeOrder } from "./actions";
@@ -17,10 +17,10 @@ export default function CheckoutPage() {
   const [done, setDone] = useState(false);
   const { ready, user } = useSession();
   const [profile, setProfile] = useState<Profile | null>(null);
-  // id позиций, у которых поменялась цена, — показываем пометку «Цена обновлена».
-  const [updated, setUpdated] = useState<Set<number>>(new Set());
+  // Строки, у которых поменялась цена, — показываем пометку «Цена обновлена».
+  const [updated, setUpdated] = useState<Set<string>>(new Set());
 
-  const markUpdated = (ids: number[]) => {
+  const markUpdated = (ids: string[]) => {
     if (ids.length) setUpdated((prev) => new Set([...prev, ...ids]));
   };
 
@@ -78,7 +78,7 @@ export default function CheckoutPage() {
       }
 
       const result = await placeOrder(
-        items.map((i) => ({ id: i.id, qty: i.qty })),
+        items.map((i) => ({ id: i.id, variant_id: i.variantId ?? null, qty: i.qty, grind: i.grind ?? null })),
         {
           name: String(form.get("name") ?? ""),
           phone: String(form.get("phone") ?? ""),
@@ -155,10 +155,13 @@ export default function CheckoutPage() {
           <h2 className="font-display text-xl font-semibold">Ваш заказ</h2>
           <ul className="mt-4 space-y-3 text-sm">
             {items.map((item) => (
-              <li key={item.id} className="flex justify-between gap-4">
+              <li key={cartKey(item)} className="flex justify-between gap-4">
                 <span>
                   {item.name} <span className="text-muted">× {item.qty}</span>
-                  {updated.has(item.id) && (
+                  {variantText(item.variantLabel, item.grind) && (
+                    <span className="block text-xs text-muted">{variantText(item.variantLabel, item.grind)}</span>
+                  )}
+                  {updated.has(cartKey(item)) && (
                     <span className="mt-1 block w-fit rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent-dark">
                       Цена обновлена
                     </span>

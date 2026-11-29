@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AddToCart } from "@/components/AddToCart";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ProductArt } from "@/components/ProductArt";
+import { ProductBuy } from "@/components/ProductBuy";
 import { ProductCard } from "@/components/ProductCard";
-import { StickyBuyBar } from "@/components/StickyBuyBar";
-import { formatPrice } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import type { Product } from "@/lib/types";
+import { sortedVariants, type Product } from "@/lib/types";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -16,7 +14,7 @@ async function getProduct(slug: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("products")
-    .select("*, categories(slug, name)")
+    .select("*, categories(slug, name), product_variants(*)")
     .eq("slug", slug)
     .eq("is_active", true)
     .maybeSingle();
@@ -45,17 +43,6 @@ export default async function ProductPage({ params }: Props) {
         .limit(4)
     : { data: [] };
 
-  const onSale = product.old_price && product.old_price > product.price;
-  const cartProduct = {
-    id: product.id,
-    slug: product.slug,
-    name: product.name,
-    price: product.price,
-    art: product.art,
-    color: product.color,
-    image_url: product.image_url,
-  };
-
   return (
     <div className="mx-auto max-w-6xl px-5 pt-8">
       <nav className="text-sm text-muted">
@@ -82,26 +69,18 @@ export default async function ProductPage({ params }: Props) {
           <h1 className="font-display text-4xl leading-tight font-bold md:text-5xl">{product.name}</h1>
           <p className="mt-3 text-lg text-muted">{product.subtitle}</p>
 
-          <div className="mt-7 flex items-baseline gap-3">
-            <span className="text-3xl font-bold tabular-nums">{formatPrice(product.price)}</span>
-            {onSale && (
-              <span className="text-lg text-muted line-through tabular-nums">
-                {formatPrice(product.old_price!)}
-              </span>
-            )}
-          </div>
-
-          <p className={`mt-2 text-sm font-semibold ${product.stock > 0 ? "text-leaf" : "text-muted"}`}>
-            {product.stock > 5
-              ? "В наличии"
-              : product.stock > 0
-                ? `Осталось ${product.stock} шт.`
-                : "Нет в наличии"}
-          </p>
-
-          <div id="main-buy" className="mt-7">
-            <AddToCart withQty stock={product.stock} product={cartProduct} />
-          </div>
+          <ProductBuy
+            product={{
+              id: product.id,
+              slug: product.slug,
+              name: product.name,
+              art: product.art,
+              color: product.color,
+              image_url: product.image_url,
+            }}
+            variants={sortedVariants(product)}
+            grinds={product.grind_options}
+          />
           <FavoriteButton productId={product.id} variant="full" className="mt-3" />
 
           {product.description && (
@@ -122,8 +101,6 @@ export default async function ProductPage({ params }: Props) {
           </div>
         </section>
       )}
-
-      <StickyBuyBar targetId="main-buy" stock={product.stock} product={cartProduct} />
     </div>
   );
 }

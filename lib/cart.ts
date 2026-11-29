@@ -2,9 +2,16 @@
 
 import { useSyncExternalStore } from "react";
 import { supabase } from "./session";
+import type { Grind } from "./types";
 
 export type CartItem = {
+  /** id товара. */
   id: number;
+  /** Фасовка; у позиций, добавленных до вариантов или с карточки, может быть пустой —
+   *  refreshCartPrices подставит первую фасовку товара. */
+  variantId?: number | null;
+  variantLabel?: string | null;
+  grind?: Grind | null;
   slug: string;
   name: string;
   price: number;
@@ -20,6 +27,11 @@ const listeners = new Set<() => void>();
 
 let cache: CartItem[] = EMPTY;
 let loaded = false;
+
+/** Ключ строки корзины: один товар в разной фасовке или с разным помолом — разные строки. */
+export function cartKey(item: Pick<CartItem, "id" | "variantId" | "grind">) {
+  return `${item.variantId ? `v${item.variantId}` : `p${item.id}`}:${item.grind ?? ""}`;
+}
 
 function read() {
   if (!loaded) {
@@ -61,22 +73,27 @@ export function useCart() {
   return useSyncExternalStore(subscribe, read, () => EMPTY);
 }
 
+// Складывает одинаковые строки (например, старую позицию без фасовки и новую с ней).
+function merge(items: CartItem[]) {
+  const byKey = new Map<string, CartItem>();
+  for (const item of items) {
+    const key = cartKey(item);
+    const prev = byKey.get(key);
+    byKey.set(key, prev ? { ...prev, qty: Math.min(prev.qty + item.qty, 99) } : item);
+  }
+  return [...byKey.values()];
+}
+
 export const cart = {
   add(item: Omit<CartItem, "qty">, qty = 1) {
-    const items = read();
-    const existing = items.find((i) => i.id === item.id);
-    write(
-      existing
-        ? items.map((i) => (i.id === item.id ? { ...i, ...item, qty: Math.min(i.qty + qty, 99) } : i))
-        : [...items, { ...item, qty }],
-    );
+    write(merge([...read(), { ...item, qty }]));
   },
-  setQty(id: number, qty: number) {
-    if (qty < 1) return cart.remove(id);
-    write(read().map((i) => (i.id === id ? { ...i, qty: Math.min(qty, 99) } : i)));
+  setQty(key: string, qty: number) {
+    if (qty < 1) return cart.remove(key);
+    write(read().map((i) => (cartKey(i) === key ? { ...i, qty: Math.min(qty, 99) } : i)));
   },
-  remove(id: number) {
-    write(read().filter((i) => i.id !== id));
+  remove(key: string) {
+    write(read().filter((i) => cartKey(i) !== key));
   },
   clear() {
     write([]);
@@ -84,37 +101,54 @@ export const cart = {
 };
 
 /**
- * Подтягивает из базы актуальные цены, названия и фото товаров в корзине.
+ * Подтягивает из базы актуальные цены фасовок, названия и фото товаров в корзине.
  * Корзина хранит цену на момент добавления, а заказ считается по цене из базы —
  * без этого суммы в корзине и в заказе могли бы разойтись.
- * Возвращает id позиций, у которых изменилась цена.
+ * Позициям без фасовки подставляет первую фасовку товара, кофе без помола — «в зёрнах».
+ * Возвращает ключи строк, у которых изменилась цена.
  */
-export async function refreshCartPrices(): Promise<number[]> {
+export async function refreshCartPrices(): Promise<string[]> {
   const items = read();
   if (items.length === 0) return [];
 
-  const { data, error } = await supabase()
-    .from("products")
-    .select("id, name, price, image_url")
-    .in("id", items.map((i) => i.id));
-  if (error || !data) return [];
+  const ids = [...new Set(items.map((i) => i.id))];
+  const [{ data: products, error: e1 }, { data: variants, error: e2 }] = await Promise.all([
+    supabase().from("products").select("id, name, image_url, grind_options").in("id", ids),
+    supabase().from("product_variants").select("id, product_id, label, price, sort").in("product_id", ids),
+  ]);
+  if (e1 || e2 || !products || !variants) return [];
 
-  const fresh = new Map(data.map((p) => [p.id as number, p]));
-  const changed: number[] = [];
-  let dirty = false;
+  const productById = new Map(products.map((p) => [p.id as number, p]));
+  const variantById = new Map(variants.map((v) => [v.id as number, v]));
+  const firstVariant = (productId: number) =>
+    variants
+      .filter((v) => v.product_id === productId)
+      .sort((a, b) => a.sort - b.sort || a.id - b.id)[0];
 
+  const changed = new Set<string>();
   // Читаем заново: пока шёл запрос, покупатель мог изменить количество.
   const next = read().map((item) => {
-    const p = fresh.get(item.id);
-    if (!p) return item; // товар скрыт — оформление само скажет, что он больше не продаётся
-    if (p.price !== item.price) changed.push(item.id);
-    if (p.price === item.price && p.name === item.name && p.image_url === item.image_url) return item;
-    dirty = true;
-    return { ...item, name: p.name, price: p.price, image_url: p.image_url };
+    const product = productById.get(item.id);
+    const variant = (item.variantId && variantById.get(item.variantId)) || firstVariant(item.id);
+    if (!product || !variant) return item; // товар скрыт — оформление само скажет, что он больше не продаётся
+    const grinds = (product.grind_options as Grind[] | null) ?? null;
+    const grind = grinds ? (item.grind && grinds.includes(item.grind) ? item.grind : grinds[0]) : null;
+    const fresh: CartItem = {
+      ...item,
+      variantId: variant.id,
+      variantLabel: variant.label,
+      grind,
+      price: variant.price,
+      name: product.name,
+      image_url: product.image_url,
+    };
+    if (variant.price !== item.price) changed.add(cartKey(fresh));
+    return fresh;
   });
 
-  if (dirty) write(next);
-  return changed;
+  const merged = merge(next);
+  if (JSON.stringify(merged) !== JSON.stringify(read())) write(merged);
+  return [...changed];
 }
 
 export function cartTotal(items: CartItem[]) {

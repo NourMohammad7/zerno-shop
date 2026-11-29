@@ -1,4 +1,4 @@
-import { ORDER_STATUSES, type Currency, type OrderStatus } from "./types";
+import { GRINDS, ORDER_STATUSES, type Currency, type Grind, type OrderStatus } from "./types";
 
 // ru-RU разделяет тысячи неразрывным пробелом: 6 500.
 const number = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
@@ -9,6 +9,15 @@ const SIGN: Record<Currency, string> = { KZT: "₸", RUB: "₽" };
 // Между числом и знаком — неразрывный пробел, чтобы «₸» не уезжал на новую строку.
 export function formatPrice(value: number, currency: Currency = "KZT") {
   return `${number.format(value)} ${SIGN[currency] ?? SIGN.KZT}`;
+}
+
+export function grindLabel(grind: Grind | null | undefined) {
+  return GRINDS.find((g) => g.value === grind)?.label ?? null;
+}
+
+/** «1 кг · Эспрессо» — фасовка и помол позиции; пусто, если их нет (старые заказы). */
+export function variantText(label: string | null | undefined, grind: Grind | null | undefined) {
+  return [label, grindLabel(grind)].filter(Boolean).join(" · ");
 }
 
 // Складывает суммы заказов отдельно по валютам: тенге и рубли не смешиваются.
