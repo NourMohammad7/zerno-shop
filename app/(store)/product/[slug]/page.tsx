@@ -5,6 +5,7 @@ import { AddToCart } from "@/components/AddToCart";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ProductArt } from "@/components/ProductArt";
 import { ProductCard } from "@/components/ProductCard";
+import { StickyBuyBar } from "@/components/StickyBuyBar";
 import { formatPrice } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import type { Product } from "@/lib/types";
@@ -45,6 +46,15 @@ export default async function ProductPage({ params }: Props) {
     : { data: [] };
 
   const onSale = product.old_price && product.old_price > product.price;
+  const cartProduct = {
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    price: product.price,
+    art: product.art,
+    color: product.color,
+    image_url: product.image_url,
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-8">
@@ -89,20 +99,9 @@ export default async function ProductPage({ params }: Props) {
                 : "Нет в наличии"}
           </p>
 
-          <AddToCart
-            withQty
-            className="mt-7"
-            stock={product.stock}
-            product={{
-              id: product.id,
-              slug: product.slug,
-              name: product.name,
-              price: product.price,
-              art: product.art,
-              color: product.color,
-              image_url: product.image_url,
-            }}
-          />
+          <div id="main-buy" className="mt-7">
+            <AddToCart withQty stock={product.stock} product={cartProduct} />
+          </div>
           <FavoriteButton productId={product.id} variant="full" className="mt-3" />
 
           {product.description && (
@@ -123,6 +122,8 @@ export default async function ProductPage({ params }: Props) {
           </div>
         </section>
       )}
+
+      <StickyBuyBar targetId="main-buy" stock={product.stock} product={cartProduct} />
     </div>
   );
 }

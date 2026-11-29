@@ -8,10 +8,14 @@ type Props = {
   product: Omit<CartItem, "qty">;
   stock: number;
   withQty?: boolean;
+  /** Крупная кнопка (не ниже 44 px) без выбора количества — для липкой панели. */
+  large?: boolean;
+  /** Медная кнопка — для тёмного фона, где обычная тёмная кнопка теряется. */
+  accent?: boolean;
   className?: string;
 };
 
-export function AddToCart({ product, stock, withQty = false, className = "" }: Props) {
+export function AddToCart({ product, stock, withQty = false, large = false, accent = false, className = "" }: Props) {
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
 
@@ -54,7 +58,9 @@ export function AddToCart({ product, stock, withQty = false, className = "" }: P
       )}
       <button
         type="button"
-        className={`${withQty ? "btn" : "btn btn-sm"} whitespace-nowrap active:scale-95 ${added ? "bg-leaf hover:bg-leaf" : ""}`}
+        className={`${withQty || large ? "btn min-h-11" : "btn btn-sm"} whitespace-nowrap active:scale-95 ${
+          added ? "bg-leaf hover:bg-leaf" : accent ? "bg-accent hover:bg-paper hover:text-ink" : ""
+        }`}
         onClick={add}
       >
         <span key={String(added)} className={added ? "pop inline-block" : "inline-block"}>
