@@ -232,7 +232,7 @@ depends on the active locale (see AD-11).
   fallback applies. The save action lists these fields explicitly, as it already does for the others,
   so saving the product form never wipes translations.
 
-### AD-12: Fonts are switched for Kazakh only, through CSS variables
+### AD-12: Fonts are switched for Kazakh only, through CSS variables [ADOPTED]
 
 - **Binds:** `app/layout.tsx`, `app/globals.css`, Tailwind `font-display` / `font-sans`.
 - **Prevents:** a Kazakh heading or line of body text made from two fonts; RU/EN pages getting heavier.
@@ -241,19 +241,17 @@ depends on the active locale (see AD-11).
   | Font | ә ғ қ ң ө ұ ү һ і | Note |
   |---|---|---|
   | Playfair Display (current display) | ✗ missing ә ғ қ ң ө ү һ | as the spec says |
-  | **Playfair** (2.x, same designer) | ✓ all | has `cyrillic-ext`, same high-contrast style |
-  | Noto Serif Display (spec's pick) | ✓ all | good, but a different look |
+  | Playfair (2.x, same designer) | ✓ all | considered, not used |
+  | **Noto Serif Display** | ✓ all (400, 700) | **chosen for KK headings** |
   | **Manrope (current body)** | ✗ **missing ә ғ қ ң ұ** | its `cyrillic-ext` has only ө ү һ |
-  | Onest · Golos Text · Inter | ✓ all | Onest is closest in tone to Manrope |
+  | **Onest** | ✓ all (400, 600, 800) | **chosen for KK body text**; closest in tone to Manrope |
+  | Golos Text · Inter | ✓ all | not used |
 
-- **Rule:**
-  - **Headings in KK use `Playfair`** (next/font `Playfair`, subsets `latin`, `cyrillic`,
-    `cyrillic-ext`, weights matching the current Playfair Display use, `preload: false`). It
-    replaces the spec's Noto Serif Display: it was drawn by the same type designer as Playfair Display and keeps the same high-contrast style.
-  - **Body text in KK needs a second font**, because Manrope cannot set Kazakh. The proposal is **Onest**
-    (`preload: false`), used only under KK. RU/EN keep Manrope exactly as it is now. This is
-    **open question Q1**: the owner asked to leave Manrope alone, and this proposal does that, but it does
-    add a font.
+- **Rule** (the owner decided on 2026-11-30):
+  - **RU and EN do not change:** Manrope for body text, Playfair Display for headings, set up exactly as now.
+  - **KK headings use Noto Serif Display.** **KK body text uses Onest.** Both load through next/font
+    with subsets `latin`, `cyrillic`, `cyrillic-ext`, weights 400 / 600 / 700 (the only ones the site
+    uses), and `preload: false`, so RU/EN pages download nothing extra.
   - Mechanism: `app/globals.css` defines `--font-display` and `--font-sans` from the next/font
     variables. `:lang(kk)` redefines both. `[lang="kk"]:not(html)` also re-applies
     `font-family: var(--font-sans)`, so Kazakh fragments inside a RU/EN page (the switcher labels
@@ -276,16 +274,16 @@ depends on the active locale (see AD-11).
 - **Prevents:** the footer's "Shop" column drifting from the header menu; contacts written into
   markup in three languages; links to pages that do not exist.
 - **Rule:**
-  - `lib/site.ts` holds language-neutral demo data: `email: "hello@zerno.kz"`,
-    `hours: { days: "mon-sun", open: "10:00", close: "20:00" }`, `city: "almaty"`,
-    `socials: [{ kind: "instagram" | "telegram" | "whatsapp", url: string | null }]`.
-    Phone and WhatsApp are absent, so they are not rendered (spec §3.2). The city name and the day range
-    come from messages (`footer.city.almaty`, `footer.days.monSun`).
+  - `lib/site.ts` holds language-neutral demo data: `city: "almaty"` and
+    `hours: { days: "mon-sun", open: "10:00", close: "20:00" }`. The "Contacts" column shows **only the
+    city and the opening hours**. The city name and the day range come from messages
+    (`footer.city.almaty`, `footer.days.monSun`). [ADOPTED]
+  - **No email, phone, WhatsApp or social links**, and no placeholders for them (the owner decided on 2026-11-30;
+    `hello@zerno.kz` must not appear anywhere). `lib/site.ts` gets `email`, `phone` and `socials` fields only when real
+    values exist. Until then the social icons block is not rendered at all. The brand column is logo plus tagline.
   - The "Shop" column comes from `getNavigation()`. That is the same source as the header and the drawer, so it is already localized.
   - "For customers" lists only routes that exist. Today that is just «Мои заказы» → `/account`. Delivery, Payment
     and Returns appear once their pages exist. There are no placeholder pages.
-  - A social link with `url: null` renders as a non-interactive icon (`<span aria-hidden>` with no link)
-    until real URLs exist. This is **open question Q2**, because spec §3.2 says "no empty links".
   - The Unsplash credit, `AdminLink`, and the `segmented` LanguageSwitcher move into the bottom row.
   - The sticky buy bar still hides when the footer appears (stage 2 logic). Re-check this, because the footer is taller now.
 
@@ -296,6 +294,32 @@ depends on the active locale (see AD-11).
   that loses translations; order № 1003 changing.
 - **Rule:** see *Migration & Rollback* below. The migration only adds nullable columns and
   re-creates `create_order` (same signature, same messages, plus `DETAIL`/`HINT`). It updates or deletes no rows.
+
+### AD-16: All Kazakh text is proofread from one generated file [ADOPTED]
+
+- **Binds:** `messages/kk.json`, the `*_kk` columns, `lib/i18n/locales.ts`, `scripts/kk-review.mjs`.
+- **Prevents:** proofreaders working from three sources (JSON, admin panel, code); a Kazakh string
+  added later and never reviewed; corrections applied to the wrong string.
+- **Rule:**
+  - `npm run i18n:kk-review` writes **`docs/kk-review.csv`**, one file holding **every** Kazakh string on the site.
+    The owner and their family proofread it in Excel or Google Sheets.
+  - Format: UTF-8 with a BOM (so Excel shows ә қ ң correctly), separator `;`, every field quoted.
+    Columns: `id;Где;Русский;Қазақша;Замечание`.
+  - Rows, in this order:
+    1. UI messages: one row per leaf key of `ru.json`, with `id` = the key (`cart.empty`). `Қазақша` is
+       the value from `kk.json`, or empty when the key is missing.
+    2. Fixed labels from `lib/i18n/locales.ts` (`Қазақша`, `ҚАЗ`), with `id` = `locales.kk.*`.
+    3. Catalog: one row per category name and per product name / subtitle / description, with
+       `id` = `<table>.<slug>.<field>` (`products.kenya-aa.description`). The data is read with the anon key,
+       so only active products are included. Inactive products are listed by an admin-only run of the script (`--all`).
+  - `Где` is a short Russian hint for the reader ("Корзина, пустая", "Товар: Кения АА, описание").
+    For messages it comes from the namespace map in the script.
+  - An empty `Қазақша` cell means the site shows Russian there (fallback), so the proofreader can see what is still missing.
+  - Corrections come back in the same file, in the `Қазақша` or `Замечание` column. An agent applies them by `id`:
+    messages go into a normal commit. Catalog rows are a production data change, so they follow the AD-15 process
+    (backup, show SQL, wait for «да»).
+  - Regenerate the file before every review round and at the end of stage 7. The file holds no personal
+    data and is committed.
 
 ## Consistency Conventions
 
@@ -319,7 +343,7 @@ depends on the active locale (see AD-11).
 | next-intl | 4.16.2. The latest version on 2026-11-30; its peer dependencies include Next 16 and React 19; npm provenance present. |
 | Supabase (`@supabase/ssr`, `supabase-js`) | 0.12.7 / 2.119 (installed) |
 | Tailwind CSS | 4.3.3 (installed) |
-| Fonts (next/font/google) | Manrope, Playfair Display (current); **Playfair** and **Onest** (new, KK only) |
+| Fonts (next/font/google) | Manrope, Playfair Display (current, RU/EN); **Onest** and **Noto Serif Display** (new, KK only) |
 
 ## Structural Seed
 
@@ -332,11 +356,12 @@ shop/
   lib/i18n/
     locales.ts         LOCALES, DEFAULT_LOCALE, native names and short codes
     localized.ts       localized(row, field, locale) → { text, lang } (AD-5)
-  lib/site.ts          footer contacts, hours and socials (AD-14)
+  lib/site.ts          footer city and opening hours (AD-14)
   components/
     LanguageSwitcher.tsx  variants: menu | segmented (AD-3)
     Footer.tsx            stage 8
   scripts/i18n-check.mjs  key-set parity (AD-4)
+  scripts/kk-review.mjs   writes docs/kk-review.csv for proofreading (AD-16)
   supabase/migrations/20261202000000_i18n.sql
 ```
 
@@ -428,15 +453,16 @@ Run on the production site, at 390 and 1440 px, in each of RU, KK and EN, before
 | Checkout | Errors from `create_order` translated; a placed order still writes Russian snapshots | AD-8, AD-9 |
 | Fonts | No mixed glyphs in KK headings or body text | AD-12 |
 
-## Open questions (need the owner)
+## Owner decisions (2026-11-30)
 
-- **Q1 (blocks the KK launch):** Manrope cannot set ә ғ қ ң ұ. Should Kazakh body text use **Onest** (recommended,
-  KK only, RU/EN unchanged)? The alternative is to keep Manrope and accept mixed glyphs, which spec §2.8 does not allow.
-- **Q2:** placeholder socials. Show them as non-clickable icons (recommended), point them at the platform home pages
-  (misleading), or hide them until real URLs exist (what the spec says)?
-- **Q3:** `hello@zerno.kz` is a demo address on a domain the shop may not own. Mail sent there may reach a third party.
-  Confirm the domain, or use one the shop owns before go-live.
-- **Q4:** who proofreads `kk.json` and the catalog's Kazakh texts (plan, open question 4)?
+| Question | Decision | Recorded in |
+|---|---|---|
+| Fonts for Kazakh (Manrope lacks ә ғ қ ң ұ) | KK body text in Onest, KK headings in Noto Serif Display; RU/EN unchanged | AD-12 |
+| Placeholder social links | No social block at all until real links exist | AD-14 |
+| Demo email `hello@zerno.kz` | Not used anywhere. The footer shows only the city and the opening hours | AD-14 |
+| Who proofreads Kazakh | The owner and their family, from one file `docs/kk-review.csv` | AD-16 |
+
+There are no open questions left for stage 7–8 architecture.
 
 ## Deferred
 
@@ -449,4 +475,5 @@ Run on the production site, at 390 and 1440 px, in each of RU, KK and EN, before
 | Number format per language (`6,500 ₸` in EN) | One format everywhere is intentional (AD-8). Revisit only if EN readers complain. |
 | Kazakh Latin script | The site uses Cyrillic. Revisit if the official switch to Latin script reaches commerce. |
 | Delivery / Payment / Returns pages | Need texts from the owner. The footer adds the links once the pages exist (AD-14). |
-| Locale switch when cookies are blocked | Spec §2.7 says the language "works until reload". In fact, with the cookie blocked the switch has no effect at all, and sign-in fails too. Accepted. The spec row should be corrected. |
+| Locale switch when cookies are blocked | Spec §2.7 says the language "works until reload". With the cookie blocked the switch has no effect at all, and sign-in fails too. Accepted; spec §2.7 corrected on 2026-11-30. |
+| Email, phone, WhatsApp and social links in the footer | Added to `lib/site.ts` only when the shop has real ones (AD-14). |
