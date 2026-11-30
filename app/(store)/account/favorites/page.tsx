@@ -10,7 +10,7 @@ export default async function FavoritesPage() {
   const { supabase } = await requireUser("/account/favorites");
   const { data } = await supabase
     .from("favorites")
-    .select("created_at, products(*)")
+    .select("created_at, products(*, categories(slug, name))")
     .order("created_at", { ascending: false });
 
   const products = ((data ?? []) as unknown as { products: Product | null }[])

@@ -25,6 +25,10 @@ export type Product = {
   grind_options: Grind[] | null;
   /** Сколько фасовок; price/old_price/stock товара считает база из вариантов. */
   variants_count: number;
+  /** Дополнительные фото к основному (image_url), до 8. */
+  gallery: string[];
+  /** Флажок «Новинка» из админки. */
+  is_new: boolean;
   categories?: { slug: string; name: string } | null;
   product_variants?: ProductVariant[];
 };

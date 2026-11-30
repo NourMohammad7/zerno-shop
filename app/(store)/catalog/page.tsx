@@ -23,7 +23,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const categories = (categoryRows ?? []) as Category[];
   const current = categories.find((c) => c.slug === categorySlug);
 
-  let query = supabase.from("products").select("*").eq("is_active", true);
+  let query = supabase.from("products").select("*, categories(slug, name)").eq("is_active", true);
   if (current) query = query.eq("category_id", current.id);
   // Как подсказки в шапке: по названию и вкусовым нотам.
   if (cleanQuery(q)) query = query.or(searchFilter(q));

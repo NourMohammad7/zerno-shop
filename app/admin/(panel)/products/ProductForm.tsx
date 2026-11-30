@@ -35,16 +35,17 @@ export function ProductForm({ product, categories }: { product?: Product; catego
   const [art, setArt] = useState(product?.art ?? "bag");
   const [color, setColor] = useState(product?.color ?? "#b4532a");
   const [imageUrl, setImageUrl] = useState(product?.image_url ?? "");
+  const [gallery, setGallery] = useState<string[]>(product?.gallery ?? []);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   // Фото грузится из браузера прямо в хранилище Supabase; в форму попадает только ссылка.
-  async function upload(file: File | undefined) {
-    if (!file) return;
+  async function uploadFile(file: File | undefined): Promise<string | null> {
+    if (!file) return null;
     setUploadError(null);
     if (file.size > MAX_IMAGE_BYTES) {
       setUploadError("Файл больше 5 МБ");
-      return;
+      return null;
     }
     setUploading(true);
     const supabase = createClient();
@@ -54,15 +55,26 @@ export function ProductForm({ product, categories }: { product?: Product; catego
     setUploading(false);
     if (failure) {
       setUploadError("Не удалось загрузить фото. Подойдут JPG, PNG, WebP или AVIF до 5 МБ.");
-      return;
+      return null;
     }
-    setImageUrl(supabase.storage.from("products").getPublicUrl(path).data.publicUrl);
+    return supabase.storage.from("products").getPublicUrl(path).data.publicUrl;
+  }
+
+  async function upload(file: File | undefined) {
+    const url = await uploadFile(file);
+    if (url) setImageUrl(url);
+  }
+
+  async function uploadToGallery(file: File | undefined) {
+    const url = await uploadFile(file);
+    if (url) setGallery((list) => [...list, url].slice(0, 8));
   }
 
   return (
     <form action={action} className="mt-6 grid gap-6 xl:grid-cols-[1fr_300px]">
       {product && <input type="hidden" name="id" value={product.id} />}
       <input type="hidden" name="image_url" value={imageUrl} />
+      <input type="hidden" name="gallery" value={JSON.stringify(gallery)} />
 
       <div className="panel grid gap-5 p-6 sm:grid-cols-2">
         <div className="sm:col-span-2">
@@ -173,6 +185,10 @@ export function ProductForm({ product, categories }: { product?: Product; catego
             <input type="checkbox" name="is_featured" defaultChecked={product?.is_featured ?? false} className="h-4 w-4 accent-ink" />
             В «Выборе недели» на главной
           </label>
+          <label className="flex cursor-pointer items-center gap-2">
+            <input type="checkbox" name="is_new" defaultChecked={product?.is_new ?? false} className="h-4 w-4 accent-ink" />
+            Бейдж «Новинка»
+          </label>
         </div>
       </div>
 
@@ -200,6 +216,41 @@ export function ProductForm({ product, categories }: { product?: Product; catego
               >
                 Убрать фото
               </button>
+            )}
+          </div>
+
+          <div>
+            <p className="label">Ещё фото для галереи ({gallery.length} из 8)</p>
+            {gallery.length > 0 && (
+              <ul className="mb-2 grid grid-cols-4 gap-2">
+                {gallery.map((src, i) => (
+                  <li key={src} className="relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={`Фото ${i + 2}`} className="aspect-square w-full rounded-lg object-cover" />
+                    <button
+                      type="button"
+                      aria-label={`Убрать фото ${i + 2}`}
+                      onClick={() => setGallery((list) => list.filter((s) => s !== src))}
+                      className="absolute -top-1.5 -right-1.5 grid h-6 w-6 cursor-pointer place-items-center rounded-full bg-ink text-xs text-paper"
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {gallery.length < 8 && (
+              <input
+                type="file"
+                aria-label="Добавить фото в галерею"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                disabled={uploading}
+                onChange={(event) => {
+                  void uploadToGallery(event.target.files?.[0]);
+                  event.target.value = "";
+                }}
+                className="block w-full text-xs file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-ink file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-paper"
+              />
             )}
           </div>
 

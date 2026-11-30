@@ -20,9 +20,16 @@ export function ProductCard({ product }: { product: Product }) {
             name={product.name}
             className="transition duration-500 ease-out group-hover:-translate-y-1.5 group-hover:shadow-2xl group-hover:shadow-ink/15"
           />
-          {onSale && (
-            <span className="absolute top-3 left-3 rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-paper shadow-md">
-              −{Math.round((1 - product.price / product.old_price!) * 100)}%
+          {(product.is_new || onSale) && (
+            <span className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
+              {product.is_new && (
+                <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-paper shadow-md">Новинка</span>
+              )}
+              {onSale && (
+                <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-paper shadow-md">
+                  −{Math.round((1 - product.price / product.old_price!) * 100)}%
+                </span>
+              )}
             </span>
           )}
           {product.stock > 0 && product.stock <= 5 && (
@@ -34,6 +41,9 @@ export function ProductCard({ product }: { product: Product }) {
         <FavoriteButton productId={product.id} className="absolute top-3 right-3" />
       </div>
       <div className="mt-4 flex flex-1 flex-col">
+        {product.categories && (
+          <span className="mb-1 text-[11px] font-bold tracking-[0.16em] text-accent uppercase">{product.categories.name}</span>
+        )}
         <Link
           href={href}
           className="font-display text-lg leading-snug font-semibold transition-colors hover:text-accent"

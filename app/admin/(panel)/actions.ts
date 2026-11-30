@@ -8,9 +8,10 @@ import { ART_KINDS, ORDER_STATUSES } from "@/lib/types";
 
 // Права проверяются дважды: здесь и политиками RLS в базе.
 
-// «250 г» → 250, «1 кг» → 1000; для «1 шт.» и пустой подписи — null.
+// «250 г» → 250, «1 кг» → 1000, «1,5 кг» → 1500; для «1 шт.» и пустой подписи — null.
+// Без \b: в JavaScript граница слова понимает только латиницу, после «г» она не находится.
 function gramsOf(label: string | null) {
-  const m = label?.replace(",", ".").match(/^(\d+(?:\.\d+)?)\s*(г|кг)\b/i);
+  const m = label?.replace(",", ".").match(/^(\d+(?:\.\d+)?)\s*(кг|г)(?![а-яё])/i);
   if (!m) return null;
   return Math.round(Number(m[1]) * (m[2].toLowerCase() === "кг" ? 1000 : 1));
 }
@@ -60,6 +61,16 @@ export async function saveProduct(_prev: string | null, form: FormData): Promise
   const imageUrl = String(form.get("image_url") ?? "").trim();
   if (imageUrl && !imageUrl.startsWith("https://")) return "Ссылка на фото должна начинаться с https://";
 
+  let gallery: string[] = [];
+  try {
+    const parsed = JSON.parse(String(form.get("gallery") ?? "[]"));
+    gallery = Array.isArray(parsed) ? parsed.map((s) => String(s).trim()).filter(Boolean) : [];
+  } catch {
+    return "Не удалось прочитать галерею";
+  }
+  if (gallery.length > 8) return "В галерее не больше 8 фото";
+  if (gallery.some((s) => !/^https:\/\/\S+$/.test(s))) return "Ссылки на фото галереи должны начинаться с https://";
+
   const color = String(form.get("color") ?? "");
   const art = String(form.get("art") ?? "");
 
@@ -72,6 +83,8 @@ export async function saveProduct(_prev: string | null, form: FormData): Promise
     category_id: Number(form.get("category_id")) || null,
     is_active: form.get("is_active") === "on",
     is_featured: form.get("is_featured") === "on",
+    is_new: form.get("is_new") === "on",
+    gallery,
     art: ART_KINDS.some((k) => k.value === art) ? art : "bag",
     color: /^#[0-9a-f]{6}$/i.test(color) ? color : "#b4532a",
     image_url: imageUrl || null,

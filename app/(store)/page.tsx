@@ -28,7 +28,7 @@ export default async function HomePage() {
     supabase.from("categories").select("*").order("sort"),
     supabase
       .from("products")
-      .select("*")
+      .select("*, categories(slug, name)")
       .eq("is_active", true)
       .eq("is_featured", true)
       .order("created_at", { ascending: false })

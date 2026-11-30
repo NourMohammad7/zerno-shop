@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FavoriteButton } from "@/components/FavoriteButton";
-import { ProductArt } from "@/components/ProductArt";
 import { ProductBuy } from "@/components/ProductBuy";
+import { ProductGallery } from "@/components/ProductGallery";
 import { ProductCard } from "@/components/ProductCard";
 import { createClient } from "@/lib/supabase/server";
 import { sortedVariants, type Product } from "@/lib/types";
@@ -36,7 +36,7 @@ export default async function ProductPage({ params }: Props) {
   const { data: related } = product.category_id
     ? await supabase
         .from("products")
-        .select("*")
+        .select("*, categories(slug, name)")
         .eq("is_active", true)
         .eq("category_id", product.category_id)
         .neq("id", product.id)
@@ -58,12 +58,12 @@ export default async function ProductPage({ params }: Props) {
       </nav>
 
       <div className="mt-6 grid gap-10 md:grid-cols-2">
-        <ProductArt
+        <ProductGallery
+          name={product.name}
           art={product.art}
           color={product.color}
           imageUrl={product.image_url}
-          name={product.name}
-          className="rounded-3xl"
+          gallery={product.gallery ?? []}
         />
         <div className="md:pt-6">
           <h1 className="font-display text-4xl leading-tight font-bold md:text-5xl">{product.name}</h1>
