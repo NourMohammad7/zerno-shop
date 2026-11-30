@@ -7,7 +7,7 @@ inputDocuments:
   - docs/front-end-spec.md
 created: '2026-11-30'
 author: John (PM, BMAD)
-scope: 'stages 7–8 only: languages RU / ҚАЗ / EN and the extended footer. The final three-language run ("Финал") is not in scope.'
+scope: 'stages 7–8 and the final run: languages RU / ҚАЗ / EN, the extended footer, and the full three-language check of the live site (story 8.3)'
 ---
 
 # Zerno - Epic Breakdown
@@ -68,7 +68,7 @@ rollback scripts and screenshots are never committed.
 Every Kazakh string is proofread by the owner from `docs/kk-review.csv` (AD-16) before the languages
 go public (story 7.19).
 
-### Delivery decision D-1 (added by PM, not in the architecture)
+### Delivery decision D-1 (added by PM, confirmed by the owner on 2026-11-30)
 
 **The language switchers stay hidden from shoppers until story 7.19.** Stage 7 is delivered in
 19 small deploys. If the switcher were public from the first deploy, a ҚАЗ/EN shopper would see a
@@ -80,8 +80,8 @@ half-translated site for days, and Kazakh text before proofreading. So:
   `NEXT_LOCALE`, so testers can check every story in all three languages on the live site.
 - Missing translations fall back to Russian (AD-4 message merge, AD-5 `localized()`), never to a raw key.
 
-If the owner prefers to show the switcher from the start, drop the gate in story 7.3 and skip that
-part of 7.19.
+The owner confirmed this on 2026-11-30: the switchers stay hidden until story 7.19, and testers use
+the `zerno-preview=1` cookie.
 
 ## Requirements Inventory
 
@@ -106,6 +106,7 @@ FR16: `npm run i18n:kk-review` writes `docs/kk-review.csv` with every Kazakh str
 FR17: The footer has the columns Brand (logo and tagline), Shop (from `getNavigation()`, same as the header), For customers («Мои заказы» → `/account` only) and Contacts (only «Алматы» and «пн–вс 10:00–20:00»).
 FR18: The footer's bottom row has © 2026 Зерно, the Unsplash photo credit, the admin link (admins only) and the language switcher.
 FR19: The footer has no email, phone, WhatsApp, social links or placeholders for them, and no link to a page that does not exist; `hello@zerno.kz` appears nowhere.
+FR20: Before stages 7–8 are reported done, the whole live site is checked on mobile and desktop in all three languages, test orders and test users are removed, and a final report is written (plan, «Финал»).
 
 ### NonFunctional Requirements
 
@@ -183,6 +184,7 @@ FR16: Epic 7 - Stories 7.16 (generator) and 7.18 (applying corrections)
 FR17: Epic 8 - Story 8.1
 FR18: Epic 8 - Stories 8.1 (©, credit, admin link) and 8.2 (switcher)
 FR19: Epic 8 - Story 8.1
+FR20: Epic 8 - Story 8.3 (final run)
 
 ## Epic List
 
@@ -199,8 +201,8 @@ public in the last story, after the owner has proofread the Kazakh.
 A shopper scrolling to the bottom finds the shop's sections, «Мои заказы», where and when the shop
 works (Алматы, пн–вс 10:00–20:00) and a language switcher, on a dark footer in their language,
 with no empty links or fake contacts. Builds on Epic 7 (messages and `LanguageSwitcher`); Epic 7
-does not need Epic 8.
-**FRs covered:** FR3, FR7 (footer), FR17, FR18, FR19
+does not need Epic 8. Ends with the final run of the whole site in three languages (story 8.3).
+**FRs covered:** FR3, FR7 (footer), FR17, FR18, FR19, FR20
 
 **Why two epics and not one:** the footer touches different files (`components/Footer.tsx`,
 `lib/site.ts`) and is a separate user outcome. Epic 7 is long, but its design is settled, so it
@@ -792,3 +794,38 @@ So that I find it where I expect it on any site.
 **When** it is checked on the live site through the browser MCP at 390 and 1440 px, switching RU → ҚАЗ → EN → RU from the footer at the bottom of a product page and of the catalog
 **Then** the page stays at the footer, everything switches to the chosen language, the choice survives a reload, and the console has no errors
 **And** `docs/modernization-plan.md` marks stage 8 done with the commit and deployment
+
+### Story 8.3: Final run of the whole site in three languages
+
+As the shop owner,
+I want the whole live site checked end to end in RU, ҚАЗ and EN after stages 7 and 8,
+So that I know shoppers can use every part of the shop in any language before I announce it.
+
+**Acceptance Criteria:**
+
+**Given** stories 7.1–7.19, 8.1 and 8.2 are deployed and the languages are public (no preview cookie)
+**When** the live site https://zerno-shop.vercel.app is checked through the browser MCP at 390 px and 1440 px, in RU, then ҚАЗ, then EN, in a fresh browser profile
+**Then** each of these passes in every language and both widths, with the result recorded per row: home page and video tour (with «Видео на русском» on ҚАЗ/EN); catalog; header search and catalog search with the same results; product page with weight and grind, gallery and sticky buy bar; cart; checkout up to the submit button, **without submitting an order**; registration; sign-in; account (orders, favorites, profile, password, «Повторить заказ»); the footer and all three language switchers; the admin panel, fully Russian
+**And** the architecture's "Must not break" checklist passes in full, and the console has no errors on any page checked
+
+**Given** the run finds a defect
+**When** the defect is in scope of stages 7–8
+**Then** it is fixed as its own commit and deploy, and the affected rows are checked again on the live site in all three languages; a defect outside the scope is listed in the report and not fixed here
+
+**Given** test data created during stages 7–8 (test orders, test users) exists in production
+**When** it is about to be removed
+**Then** the affected tables are backed up **first** into `backups\zerno-<date>-before-final-cleanup\`, the list of what will be deleted and the full SQL are shown to the user, and nothing is deleted until the user answers «да»
+**And** after deletion, order № 1003 still shows 3 910 ₽, the next real order number is still taken from the sequence (no reuse), and real customers' orders and accounts are untouched
+
+**Given** the cleanup is done
+**When** the regression baseline RB-1…RB-8 is run on the live site
+**Then** existing functionality is not broken
+
+**Given** the cleanup is done
+**When** it is checked on the live site through the browser MCP at 390 and 1440 px in RU, ҚАЗ and EN
+**Then** the catalog, a product page, the cart and sign-in work as in the run above, no test order or test user is visible in the admin, and the console has no errors
+
+**Given** the run is complete
+**When** the final report is written
+**Then** it lists, per language and width, what was checked and the result, every defect found and how it was resolved, the deleted test data, and the deferred items from the architecture
+**And** `docs/modernization-plan.md` marks «Финал» done with the date, the last commit and the deployment, and the report is given to the user
