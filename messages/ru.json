@@ -241,10 +241,18 @@
     "backToCatalog": "Вернуться в каталог"
   },
   "footer": {
-    "photo": "Фото:",
-    "catalog": "Каталог",
-    "cart": "Корзина",
-    "account": "Личный кабинет"
+    "shop": "Магазин",
+    "forCustomers": "Покупателям",
+    "contacts": "Контакты",
+    "city": {
+      "almaty": "Алматы"
+    },
+    "days": {
+      "monSun": "пн–вс"
+    },
+    "hours": "{days} {open}–{close}",
+    "copyright": "© {year} Зерно",
+    "photo": "Фото:"
   },
   "errors": {
     "orderFailed": "Не удалось оформить заказ. Попробуйте ещё раз.",

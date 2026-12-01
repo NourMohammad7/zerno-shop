@@ -2,8 +2,8 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AccountMenu } from "@/components/AccountMenu";
-import { AdminLink } from "@/components/AdminLink";
 import { CartLink } from "@/components/CartLink";
+import { Footer } from "@/components/Footer";
 import { HeaderSearch } from "@/components/HeaderSearch";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { MobileMenu } from "@/components/MobileMenu";
@@ -50,34 +50,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         {children}
       </main>
 
-      <footer className="mt-24 border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="font-display text-xl font-bold text-ink">
-              Зерно<span className="text-accent">.</span>
-            </div>
-            <p className="mt-1">{t("common.tagline")}</p>
-            <p className="mt-1 text-xs">
-              {t("footer.photo")}{" "}
-              <a href="https://unsplash.com" className="underline underline-offset-2 hover:text-ink" target="_blank" rel="noreferrer">
-                Unsplash
-              </a>
-            </p>
-          </div>
-          <nav className="flex gap-6 font-semibold">
-            {[
-              { href: "/catalog", label: t("footer.catalog") },
-              { href: "/cart", label: t("footer.cart") },
-              { href: "/account", label: t("footer.account") },
-            ].map((item) => (
-              <Link key={item.href} href={item.href} className="nav-link hover:text-ink">
-                {item.label}
-              </Link>
-            ))}
-            <AdminLink className="nav-link text-accent hover:text-accent-dark" />
-          </nav>
-        </div>
-      </footer>
+      <Footer categories={categories} showSwitcher={showSwitcher} />
     </>
   );
 }

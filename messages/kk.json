@@ -241,10 +241,18 @@
     "backToCatalog": "Каталогқа оралу"
   },
   "footer": {
-    "photo": "Фото:",
-    "catalog": "Каталог",
-    "cart": "Себет",
-    "account": "Жеке кабинет"
+    "shop": "Дүкен",
+    "forCustomers": "Сатып алушыларға",
+    "contacts": "Байланыс",
+    "city": {
+      "almaty": "Алматы"
+    },
+    "days": {
+      "monSun": "дс–жс"
+    },
+    "hours": "{days} {open}–{close}",
+    "copyright": "© {year} Зерно",
+    "photo": "Фото:"
   },
   "errors": {
     "orderFailed": "Тапсырысты рәсімдеу мүмкін болмады. Қайталап көріңіз.",

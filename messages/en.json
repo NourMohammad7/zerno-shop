@@ -241,10 +241,18 @@
     "backToCatalog": "Back to the catalog"
   },
   "footer": {
-    "photo": "Photos:",
-    "catalog": "Catalog",
-    "cart": "Cart",
-    "account": "My account"
+    "shop": "Shop",
+    "forCustomers": "For customers",
+    "contacts": "Contacts",
+    "city": {
+      "almaty": "Almaty"
+    },
+    "days": {
+      "monSun": "Mon–Sun"
+    },
+    "hours": "{days} {open}–{close}",
+    "copyright": "© {year} Зерно",
+    "photo": "Photos:"
   },
   "errors": {
     "orderFailed": "We couldn’t place the order. Please try again.",
