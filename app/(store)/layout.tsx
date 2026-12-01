@@ -30,7 +30,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           <nav className="hidden items-center gap-5 text-sm font-semibold md:flex lg:gap-7">
             <Link href="/catalog" className="nav-link hover:text-accent">{t("header.catalog")}</Link>
             {categories.map((category) => (
-              <Link key={category.slug} href={category.href} className="nav-link hover:text-accent">
+              <Link key={category.slug} href={category.href} lang={category.lang} className="nav-link hover:text-accent">
                 {category.label}
               </Link>
             ))}

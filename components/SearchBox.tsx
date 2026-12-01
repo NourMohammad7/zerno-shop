@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { langAttr, localized } from "@/lib/i18n/localized";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { formatPrice } from "@/lib/format";
@@ -13,7 +14,11 @@ type Hit = {
   id: number;
   slug: string;
   name: string;
+  name_kk: string | null;
+  name_en: string | null;
   subtitle: string;
+  subtitle_kk: string | null;
+  subtitle_en: string | null;
   price: number;
   variants_count: number;
   art: string;
@@ -47,6 +52,7 @@ export function SearchBox({
   const router = useRouter();
   const t = useTranslations("search");
   const tc = useTranslations("common");
+  const locale = useLocale();
   const rootRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const q = cleanQuery(query);
@@ -59,7 +65,7 @@ export function SearchBox({
       setStatus("loading");
       const { data } = await supabase()
         .from("products")
-        .select("id, slug, name, subtitle, price, variants_count, art, color, image_url")
+        .select("id, slug, name, name_kk, name_en, subtitle, subtitle_kk, subtitle_en, price, variants_count, art, color, image_url")
         .eq("is_active", true)
         .or(searchFilter(q))
         .order("name")
@@ -167,7 +173,10 @@ export function SearchBox({
           ) : (
             <>
               <ul id={`${id}-list`} role="listbox" aria-label={t("suggestions")} className="max-h-[60vh] overflow-y-auto p-2">
-                {hits.map((hit, i) => (
+                {hits.map((hit, i) => {
+                  const name = localized(hit, "name", locale);
+                  const subtitle = localized(hit, "subtitle", locale);
+                  return (
                   <li key={hit.id} id={`${id}-opt-${i}`} role="option" aria-selected={i === active}>
                     <Link
                       href={`/product/${hit.slug}`}
@@ -178,10 +187,10 @@ export function SearchBox({
                       onMouseEnter={() => setActive(i)}
                       className={`flex min-h-11 items-center gap-3 rounded-xl px-2 py-2 ${i === active ? "bg-paper/10" : ""}`}
                     >
-                      <ProductArt art={hit.art} color={hit.color} imageUrl={hit.image_url} name={hit.name} className="w-11 shrink-0 rounded-lg" />
+                      <ProductArt art={hit.art} color={hit.color} imageUrl={hit.image_url} name={name.text} className="w-11 shrink-0 rounded-lg" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold">{hit.name}</span>
-                        <span className="block truncate text-xs text-paper/60">{hit.subtitle}</span>
+                        <span lang={langAttr(name.lang, locale)} className="block truncate text-sm font-semibold">{name.text}</span>
+                        <span lang={langAttr(subtitle.lang, locale)} className="block truncate text-xs text-paper/60">{subtitle.text}</span>
                       </span>
                       <span className="text-sm font-bold whitespace-nowrap text-[#e8a87c] tabular-nums">
                         {hit.variants_count > 1 && <span className="font-normal text-paper/60">{tc("from")} </span>}
@@ -189,7 +198,8 @@ export function SearchBox({
                       </span>
                     </Link>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
               <Link
                 href={allResults}

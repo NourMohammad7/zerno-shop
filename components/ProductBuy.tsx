@@ -9,7 +9,16 @@ import { AddToCart } from "./AddToCart";
 import { StickyBuyBar } from "./StickyBuyBar";
 
 type Props = {
-  product: { id: number; slug: string; name: string; art: string; color: string; image_url: string | null };
+  product: {
+    id: number;
+    slug: string;
+    name: string;
+    name_kk?: string | null;
+    name_en?: string | null;
+    art: string;
+    color: string;
+    image_url: string | null;
+  };
   variants: ProductVariant[];
   grinds: Grind[] | null;
 };

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { langAttr, localized } from "@/lib/i18n/localized";
 import { useEffect, useState } from "react";
 import { ProductArt } from "@/components/ProductArt";
 import { cart, cartKey, cartTotal, refreshCartPrices, useCart } from "@/lib/cart";
@@ -16,6 +17,7 @@ export default function CartPage() {
   const tc = useTranslations("common");
   const tw = useTranslations("common.weight");
   const tg = useTranslations("product.grind");
+  const locale = useLocale();
 
   useEffect(() => {
     refreshCartPrices().then((keys) => {
@@ -46,16 +48,17 @@ export default function CartPage() {
         <ul className="divide-y divide-line border-y border-line">
           {items.map((item) => {
             const key = cartKey(item);
+            const name = localized(item, "name", locale);
             const detail = joinVariant(weightText(item.grams, item.variantLabel, tw), item.grind ? tg(item.grind) : null);
             return (
             <li key={key} className="flex gap-4 py-5">
               <Link href={`/product/${item.slug}`} className="w-24 shrink-0">
-                <ProductArt art={item.art} color={item.color} imageUrl={item.image_url} name={item.name} />
+                <ProductArt art={item.art} color={item.color} imageUrl={item.image_url} name={name.text} />
               </Link>
               <div className="flex flex-1 flex-col">
                 <div className="flex justify-between gap-4">
-                  <Link href={`/product/${item.slug}`} className="font-display text-lg font-semibold hover:text-accent">
-                    {item.name}
+                  <Link href={`/product/${item.slug}`} lang={langAttr(name.lang, locale)} className="font-display text-lg font-semibold hover:text-accent">
+                    {name.text}
                   </Link>
                   <span className="font-bold whitespace-nowrap tabular-nums">
                     {formatPrice(item.price * item.qty)}

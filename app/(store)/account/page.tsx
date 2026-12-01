@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Row = Order & {
   order_items: (OrderItem & {
-    products: Pick<Product, "id" | "slug" | "name" | "price" | "art" | "color" | "image_url" | "stock" | "is_active"> | null;
+    products: Pick<Product, "id" | "slug" | "name" | "name_kk" | "name_en" | "price" | "art" | "color" | "image_url" | "stock" | "is_active"> | null;
     product_variants: Pick<ProductVariant, "id" | "label" | "grams" | "price" | "stock"> | null;
   })[];
 };
@@ -24,7 +24,7 @@ function repeatLine(item: Row["order_items"][number]): (RepeatItem & { qty: numb
   const p = item.products;
   if (!p || !p.is_active) return null;
   const v = item.product_variants;
-  const base = { id: p.id, slug: p.slug, name: p.name, art: p.art, color: p.color, image_url: p.image_url };
+  const base = { id: p.id, slug: p.slug, name: p.name, name_kk: p.name_kk, name_en: p.name_en, art: p.art, color: p.color, image_url: p.image_url };
   if (v) {
     if (v.stock < 1) return null;
     return { ...base, variantId: v.id, variantLabel: v.label, grams: v.grams, grind: item.grind, price: v.price, stock: v.stock, qty: Math.min(item.qty, v.stock) };
@@ -49,7 +49,7 @@ export default async function OrdersPage() {
   const { data } = await supabase
     .from("orders")
     .select(
-      "*, order_items(*, products(id, slug, name, price, art, color, image_url, stock, is_active), product_variants(id, label, grams, price, stock))",
+      "*, order_items(*, products(id, slug, name, name_kk, name_en, price, art, color, image_url, stock, is_active), product_variants(id, label, grams, price, stock))",
     )
     .eq("user_id", user.id) // админ видит все заказы — здесь только свои
     .order("created_at", { ascending: false });

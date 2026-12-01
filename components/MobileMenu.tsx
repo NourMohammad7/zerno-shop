@@ -148,7 +148,7 @@ export function MobileMenu({ categories, showSwitcher = false }: { categories: N
                       onClick={() => setExpanded(isOpen ? null : category.slug)}
                       className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl px-3 text-left text-base font-semibold hover:bg-paper/10"
                     >
-                      {category.name}
+                      <span lang={category.nameLang}>{category.name}</span>
                       <svg
                         width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden
                         className={`text-paper/60 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
@@ -165,6 +165,7 @@ export function MobileMenu({ categories, showSwitcher = false }: { categories: N
                           <li key={item.href}>
                             <Link
                               href={item.href}
+                              lang={item.lang}
                               className={`flex min-h-11 items-center rounded-xl pr-3 pl-7 text-sm hover:bg-paper/10 ${
                                 i === 0 ? "font-semibold text-[#e8a87c]" : "text-paper/80"
                               }`}

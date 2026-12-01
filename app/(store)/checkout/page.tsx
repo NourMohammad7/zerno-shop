@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { langAttr, localized } from "@/lib/i18n/localized";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { cart, cartKey, cartTotal, refreshCartPrices, useCart } from "@/lib/cart";
@@ -28,6 +29,7 @@ export default function CheckoutPage() {
   const te = useTranslations("errors");
   const tw = useTranslations("common.weight");
   const tg = useTranslations("product.grind");
+  const locale = useLocale();
   const detailOf = (item: (typeof items)[number]) =>
     joinVariant(weightText(item.grams, item.variantLabel, tw), item.grind ? tg(item.grind) : null);
 
@@ -179,7 +181,8 @@ export default function CheckoutPage() {
             {items.map((item) => (
               <li key={cartKey(item)} className="flex justify-between gap-4">
                 <span>
-                  {item.name} <span className="text-muted">× {item.qty}</span>
+                  <span lang={langAttr(localized(item, "name", locale).lang, locale)}>{localized(item, "name", locale).text}</span>{" "}
+                  <span className="text-muted">× {item.qty}</span>
                   {detailOf(item) && <span className="block text-xs text-muted">{detailOf(item)}</span>}
                   {updated.has(cartKey(item)) && (
                     <span className="mt-1 block w-fit rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent-dark">

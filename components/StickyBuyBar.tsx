@@ -1,8 +1,10 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { useEffect, useState } from "react";
 import type { CartItem } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
+import { langAttr, localized } from "@/lib/i18n/localized";
 import { AddToCart } from "./AddToCart";
 
 type Props = {
@@ -22,6 +24,8 @@ type Props = {
 export function StickyBuyBar({ targetId, product, stock, detail }: Props) {
   const [pastButton, setPastButton] = useState(false);
   const [footerVisible, setFooterVisible] = useState(false);
+  const locale = useLocale();
+  const name = localized(product, "name", locale);
 
   useEffect(() => {
     const target = document.getElementById(targetId);
@@ -65,7 +69,7 @@ export function StickyBuyBar({ targetId, product, stock, detail }: Props) {
       >
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-base font-semibold">{product.name}</p>
+            <p lang={langAttr(name.lang, locale)} className="truncate font-display text-base font-semibold">{name.text}</p>
             <p className="text-sm tabular-nums">
               <span className="font-bold text-[#e8a87c]">{formatPrice(product.price)}</span>
               {detail && <span className="text-paper/70"> · {detail}</span>}

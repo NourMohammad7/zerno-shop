@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { langAttr, localized } from "@/lib/i18n/localized";
 import { ProductCard } from "@/components/ProductCard";
 import { cleanQuery, searchFilter } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
@@ -23,12 +24,14 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const { category: categorySlug, q = "", sort = "new" } = await searchParams;
   const supabase = await createClient();
   const t = await getTranslations("catalog");
+  const locale = await getLocale();
+  const catName = (c: Category) => localized(c, "name", locale);
 
   const { data: categoryRows } = await supabase.from("categories").select("*").order("sort");
   const categories = (categoryRows ?? []) as Category[];
   const current = categories.find((c) => c.slug === categorySlug);
 
-  let query = supabase.from("products").select("*, categories(slug, name)").eq("is_active", true);
+  let query = supabase.from("products").select("*, categories(slug, name, name_kk, name_en)").eq("is_active", true);
   if (current) query = query.eq("category_id", current.id);
   // Как подсказки в шапке: по названию и вкусовым нотам.
   if (cleanQuery(q)) query = query.or(searchFilter(q));
@@ -56,14 +59,19 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto max-w-6xl px-5 pt-12">
       <h1 className="font-display text-4xl font-bold md:text-5xl">
-        {current ? current.name : t("title")}
+        {current ? <span lang={langAttr(catName(current).lang, locale)}>{catName(current).text}</span> : t("title")}
       </h1>
 
       <div className="mt-8 flex flex-wrap gap-2">
         <Link href={link()} className={chip(!current)}>{t("all")}</Link>
         {categories.map((category) => (
-          <Link key={category.id} href={link(category.slug)} className={chip(current?.id === category.id)}>
-            {category.name}
+          <Link
+            key={category.id}
+            href={link(category.slug)}
+            lang={langAttr(catName(category).lang, locale)}
+            className={chip(current?.id === category.id)}
+          >
+            {catName(category).text}
           </Link>
         ))}
       </div>

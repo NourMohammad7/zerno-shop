@@ -15,7 +15,10 @@ export type CartItem = {
   grams?: number | null;
   grind?: Grind | null;
   slug: string;
+  /** Название по-русски; переводы — для показа на языке покупателя (AD-10). */
   name: string;
+  name_kk?: string | null;
+  name_en?: string | null;
   price: number;
   art: string;
   color: string;
@@ -115,7 +118,7 @@ export async function refreshCartPrices(): Promise<string[]> {
 
   const ids = [...new Set(items.map((i) => i.id))];
   const [{ data: products, error: e1 }, { data: variants, error: e2 }] = await Promise.all([
-    supabase().from("products").select("id, name, image_url, grind_options").in("id", ids),
+    supabase().from("products").select("id, name, name_kk, name_en, image_url, grind_options").in("id", ids),
     supabase().from("product_variants").select("id, product_id, label, grams, price, sort").in("product_id", ids),
   ]);
   if (e1 || e2 || !products || !variants) return [];
@@ -143,6 +146,8 @@ export async function refreshCartPrices(): Promise<string[]> {
       grind,
       price: variant.price,
       name: product.name,
+      name_kk: product.name_kk,
+      name_en: product.name_en,
       image_url: product.image_url,
     };
     if (variant.price !== item.price) changed.add(cartKey(fresh));

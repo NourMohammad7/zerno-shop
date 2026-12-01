@@ -2,10 +2,22 @@ export type Category = {
   id: number;
   slug: string;
   name: string;
+  name_kk?: string | null;
+  name_en?: string | null;
   sort: number;
 };
 
-export type Product = {
+/** Переводы каталога (AD-5): пусто — показывается русский текст. */
+export type ProductTranslations = {
+  name_kk?: string | null;
+  name_en?: string | null;
+  subtitle_kk?: string | null;
+  subtitle_en?: string | null;
+  description_kk?: string | null;
+  description_en?: string | null;
+};
+
+export type Product = ProductTranslations & {
   id: number;
   slug: string;
   name: string;
@@ -29,7 +41,7 @@ export type Product = {
   gallery: string[];
   /** Флажок «Новинка» из админки. */
   is_new: boolean;
-  categories?: { slug: string; name: string } | null;
+  categories?: { slug: string; name: string; name_kk?: string | null; name_en?: string | null } | null;
   product_variants?: ProductVariant[];
 };
 

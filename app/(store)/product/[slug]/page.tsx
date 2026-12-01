@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { langAttr, localized } from "@/lib/i18n/localized";
 import { notFound } from "next/navigation";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ProductBuy } from "@/components/ProductBuy";
@@ -15,7 +16,7 @@ async function getProduct(slug: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("products")
-    .select("*, categories(slug, name), product_variants(*)")
+    .select("*, categories(slug, name, name_kk, name_en), product_variants(*)")
     .eq("slug", slug)
     .eq("is_active", true)
     .maybeSingle();
@@ -25,7 +26,9 @@ async function getProduct(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProduct(slug);
-  return product ? { title: product.name, description: product.subtitle } : {};
+  if (!product) return {};
+  const locale = await getLocale();
+  return { title: localized(product, "name", locale).text, description: localized(product, "subtitle", locale).text };
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -35,10 +38,15 @@ export default async function ProductPage({ params }: Props) {
 
   const supabase = await createClient();
   const t = await getTranslations();
+  const locale = await getLocale();
+  const name = localized(product, "name", locale);
+  const subtitle = localized(product, "subtitle", locale);
+  const description = localized(product, "description", locale);
+  const category = product.categories ? localized(product.categories, "name", locale) : null;
   const { data: related } = product.category_id
     ? await supabase
         .from("products")
-        .select("*, categories(slug, name)")
+        .select("*, categories(slug, name, name_kk, name_en)")
         .eq("is_active", true)
         .eq("category_id", product.category_id)
         .neq("id", product.id)
@@ -52,8 +60,8 @@ export default async function ProductPage({ params }: Props) {
         {product.categories && (
           <>
             <span className="mx-2">/</span>
-            <Link href={`/catalog?category=${product.categories.slug}`} className="hover:text-ink">
-              {product.categories.name}
+            <Link href={`/catalog?category=${product.categories.slug}`} lang={langAttr(category!.lang, locale)} className="hover:text-ink">
+              {category!.text}
             </Link>
           </>
         )}
@@ -61,21 +69,23 @@ export default async function ProductPage({ params }: Props) {
 
       <div className="mt-6 grid gap-10 md:grid-cols-2">
         <ProductGallery
-          name={product.name}
+          name={name.text}
           art={product.art}
           color={product.color}
           imageUrl={product.image_url}
           gallery={product.gallery ?? []}
         />
         <div className="md:pt-6">
-          <h1 className="font-display text-4xl leading-tight font-bold md:text-5xl">{product.name}</h1>
-          <p className="mt-3 text-lg text-muted">{product.subtitle}</p>
+          <h1 lang={langAttr(name.lang, locale)} className="font-display text-4xl leading-tight font-bold md:text-5xl">{name.text}</h1>
+          <p lang={langAttr(subtitle.lang, locale)} className="mt-3 text-lg text-muted">{subtitle.text}</p>
 
           <ProductBuy
             product={{
               id: product.id,
               slug: product.slug,
               name: product.name,
+              name_kk: product.name_kk,
+              name_en: product.name_en,
               art: product.art,
               color: product.color,
               image_url: product.image_url,
@@ -85,9 +95,9 @@ export default async function ProductPage({ params }: Props) {
           />
           <FavoriteButton productId={product.id} variant="full" className="mt-3" />
 
-          {product.description && (
-            <p className="mt-9 border-t border-line pt-7 leading-relaxed whitespace-pre-line text-ink/85">
-              {product.description}
+          {description.text && (
+            <p lang={langAttr(description.lang, locale)} className="mt-9 border-t border-line pt-7 leading-relaxed whitespace-pre-line text-ink/85">
+              {description.text}
             </p>
           )}
         </div>

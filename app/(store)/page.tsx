@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ProductArt } from "@/components/ProductArt";
 import { ProductCard } from "@/components/ProductCard";
+import { langAttr, localized } from "@/lib/i18n/localized";
 import { createClient } from "@/lib/supabase/server";
 import type { Category, Product } from "@/lib/types";
 
@@ -30,7 +31,7 @@ export default async function HomePage() {
     supabase.from("categories").select("*").order("sort"),
     supabase
       .from("products")
-      .select("*, categories(slug, name)")
+      .select("*, categories(slug, name, name_kk, name_en)")
       .eq("is_active", true)
       .eq("is_featured", true)
       .order("created_at", { ascending: false })
@@ -122,6 +123,7 @@ export default async function HomePage() {
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {((categories ?? []) as Category[]).map((category) => {
             const look = CATEGORY_ART[category.slug] ?? { art: "bag", color: "#b4532a" };
+            const name = localized(category, "name", locale);
             return (
               <Link
                 key={category.id}
@@ -132,10 +134,10 @@ export default async function HomePage() {
                   art={look.art}
                   color={look.color}
                   imageUrl={look.image}
-                  name={category.name}
+                  name={name.text}
                   className="w-16 shrink-0 rounded-xl"
                 />
-                <span className="font-semibold group-hover:text-accent">{category.name}</span>
+                <span lang={langAttr(name.lang, locale)} className="font-semibold group-hover:text-accent">{name.text}</span>
               </Link>
             );
           })}

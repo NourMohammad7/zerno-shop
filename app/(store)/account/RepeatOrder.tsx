@@ -22,6 +22,8 @@ export function RepeatOrder({ items }: { items: (RepeatItem & { qty: number })[]
           grind: item.grind,
           slug: item.slug,
           name: item.name,
+          name_kk: item.name_kk,
+          name_en: item.name_en,
           price: item.price,
           art: item.art,
           color: item.color,
