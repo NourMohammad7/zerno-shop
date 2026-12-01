@@ -11,9 +11,29 @@
   --color-leaf: #3f5b45;
 }
 
+/* Шрифты через переменные: для казахского их подменяет :lang(kk) (AD-12). */
+:root {
+  --font-body: var(--font-manrope);
+  --font-head: var(--font-playfair);
+}
+
+:lang(kk) {
+  --font-body: var(--font-onest);
+  --font-head: var(--font-noto-serif-display);
+}
+
+/* Казахский фрагмент на русской или английской странице (например, «Қазақша»
+   в переключателе): font-family наследуется уже вычисленным, поэтому задаём заново. */
+@layer base {
+  /* В слое base, чтобы утилита font-display у заголовка оставалась сильнее. */
+  [lang="kk"]:not(html) {
+    font-family: var(--font-body);
+  }
+}
+
 @theme inline {
-  --font-sans: var(--font-manrope);
-  --font-display: var(--font-playfair);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-head);
 }
 
 body {
