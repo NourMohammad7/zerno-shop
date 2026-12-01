@@ -464,6 +464,15 @@ Run on the production site, at 390 and 1440 px, in each of RU, KK and EN, before
 
 There are no open questions left for stage 7–8 architecture.
 
+## Implementation notes (2026-12-02)
+
+- **AD-9, AD-15:** `create_order` was not re-created. The migration only adds columns; the site maps
+  the unchanged Russian `create_order` messages to `errors.*` keys (`app/(store)/checkout/errors.ts`)
+  and would prefer a `DETAIL` code if one is added later.
+- **AD-4:** a `home` namespace was added to the fixed list for the home page texts.
+- **AD-11:** categories have no edit form in the admin, so KK/EN names can be entered only for a new
+  category; existing ones were filled by the 7.17 data script.
+
 ## Deferred
 
 | Item | Why it can wait / revisit when |
