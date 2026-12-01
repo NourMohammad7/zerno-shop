@@ -1,0 +1,18 @@
+{
+  "common": { "siteName": "Зерно" },
+  "meta": { "title": "Зерно — кофе, шай және демдеуге арналған бәрі" },
+  "header": { "catalog": "Каталог" },
+  "nav": { "home": "Басты бет" },
+  "search": { "placeholder": "Іздеу" },
+  "catalog": { "title": "Каталог" },
+  "product": { "addToCart": "Себетке салу" },
+  "cart": { "title": "Себет" },
+  "checkout": { "title": "Тапсырысты рәсімдеу" },
+  "auth": { "signIn": "Кіру" },
+  "account": { "title": "Жеке кабинет" },
+  "order": { "number": "№ {number} тапсырыс" },
+  "footer": { "forCustomers": "Сатып алушыларға" },
+  "errors": { "orderFailed": "Тапсырысты рәсімдеу мүмкін болмады" },
+  "video": { "inRussian": "Бейне орыс тілінде" },
+  "language": { "label": "Тіл" }
+}

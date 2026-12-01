@@ -20,7 +20,7 @@ export default async function LoginPage({
   if (user?.app_metadata?.role === "admin") redirect("/admin");
 
   return (
-    <main className="grid flex-1 place-items-center px-5 py-16">
+    <main lang="ru" className="grid flex-1 place-items-center px-5 py-16">
       <div className="panel w-full max-w-sm p-8">
         <Link href="/" className="font-display text-2xl font-bold">
           Зерно<span className="text-accent">.</span>

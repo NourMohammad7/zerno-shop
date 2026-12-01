@@ -13,7 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const { user } = await requireAdmin();
 
   return (
-    <div className="flex flex-1 flex-col md:flex-row">
+    <div lang="ru" className="flex flex-1 flex-col md:flex-row">
       <aside className="flex shrink-0 flex-col gap-4 bg-ink p-4 text-paper md:w-56 md:gap-8 md:p-5">
         <Link href="/admin" className="font-display text-2xl font-bold">
           Зерно<span className="text-accent">.</span>

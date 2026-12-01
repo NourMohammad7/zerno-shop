@@ -1,0 +1,18 @@
+{
+  "common": { "siteName": "Zerno" },
+  "meta": { "title": "Zerno — coffee, tea and everything for brewing" },
+  "header": { "catalog": "Catalog" },
+  "nav": { "home": "Home" },
+  "search": { "placeholder": "Search" },
+  "catalog": { "title": "Catalog" },
+  "product": { "addToCart": "Add to cart" },
+  "cart": { "title": "Cart" },
+  "checkout": { "title": "Checkout" },
+  "auth": { "signIn": "Sign in" },
+  "account": { "title": "Account" },
+  "order": { "number": "Order No. {number}" },
+  "footer": { "forCustomers": "For customers" },
+  "errors": { "orderFailed": "Could not place the order" },
+  "video": { "inRussian": "The video is in Russian" },
+  "language": { "label": "Language" }
+}
