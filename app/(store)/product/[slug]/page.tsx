@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ProductBuy } from "@/components/ProductBuy";
@@ -33,6 +34,7 @@ export default async function ProductPage({ params }: Props) {
   if (!product) notFound();
 
   const supabase = await createClient();
+  const t = await getTranslations();
   const { data: related } = product.category_id
     ? await supabase
         .from("products")
@@ -46,7 +48,7 @@ export default async function ProductPage({ params }: Props) {
   return (
     <div className="mx-auto max-w-6xl px-5 pt-8">
       <nav className="text-sm text-muted">
-        <Link href="/catalog" className="hover:text-ink">Каталог</Link>
+        <Link href="/catalog" className="hover:text-ink">{t("catalog.title")}</Link>
         {product.categories && (
           <>
             <span className="mx-2">/</span>
@@ -93,7 +95,7 @@ export default async function ProductPage({ params }: Props) {
 
       {related && related.length > 0 && (
         <section className="mt-20">
-          <h2 className="font-display text-3xl font-bold">Из той же категории</h2>
+          <h2 className="font-display text-3xl font-bold">{t("product.related")}</h2>
           <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
             {(related as Product[]).map((item) => (
               <ProductCard key={item.id} product={item} />

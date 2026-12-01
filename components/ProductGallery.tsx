@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { ProductArt } from "./ProductArt";
 
@@ -21,6 +22,7 @@ export function ProductGallery({ name, art, color, imageUrl, gallery }: Props) {
   const images = [imageUrl, ...gallery].filter((src): src is string => Boolean(src));
   const [index, setIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
+  const t = useTranslations("product");
 
   if (images.length < 2) {
     return <ProductArt art={art} color={color} imageUrl={imageUrl} name={name} className="rounded-3xl" />;
@@ -42,7 +44,7 @@ export function ProductGallery({ name, art, color, imageUrl, gallery }: Props) {
   };
 
   return (
-    <div role="region" aria-roledescription="галерея" aria-label={`Фото: ${name}`}>
+    <div role="region" aria-roledescription={t("gallery")} aria-label={t("photos", { name })}>
       <div className="relative">
         <div
           ref={trackRef}
@@ -64,7 +66,7 @@ export function ProductGallery({ name, art, color, imageUrl, gallery }: Props) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src}
-                alt={i === 0 ? name : `${name}, фото ${i + 1}`}
+                alt={i === 0 ? name : t("photoN", { name, n: i + 1 })}
                 loading={i === 0 ? "eager" : "lazy"}
                 draggable={false}
                 className="h-full w-full object-cover"
@@ -78,7 +80,7 @@ export function ProductGallery({ name, art, color, imageUrl, gallery }: Props) {
         </span>
         <button
           type="button"
-          aria-label="Предыдущее фото"
+          aria-label={t("prevPhoto")}
           onClick={() => goTo(index - 1)}
           className="absolute top-1/2 left-3 hidden h-11 w-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-paper/85 text-ink shadow-md backdrop-blur transition hover:bg-paper md:grid"
         >
@@ -86,7 +88,7 @@ export function ProductGallery({ name, art, color, imageUrl, gallery }: Props) {
         </button>
         <button
           type="button"
-          aria-label="Следующее фото"
+          aria-label={t("nextPhoto")}
           onClick={() => goTo(index + 1)}
           className="absolute top-1/2 right-3 hidden h-11 w-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-paper/85 text-ink shadow-md backdrop-blur transition hover:bg-paper md:grid"
         >
@@ -94,12 +96,12 @@ export function ProductGallery({ name, art, color, imageUrl, gallery }: Props) {
         </button>
       </div>
 
-      <div className="mt-3 flex gap-2" role="group" aria-label="Миниатюры">
+      <div className="mt-3 flex gap-2" role="group" aria-label={t("thumbs")}>
         {images.map((src, i) => (
           <button
             key={src}
             type="button"
-            aria-label={`Фото ${i + 1}`}
+            aria-label={t("thumbN", { n: i + 1 })}
             aria-current={i === index}
             onClick={() => goTo(i)}
             className={`h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 transition ${

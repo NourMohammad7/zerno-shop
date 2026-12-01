@@ -11,6 +11,8 @@ export type CartItem = {
    *  refreshCartPrices подставит первую фасовку товара. */
   variantId?: number | null;
   variantLabel?: string | null;
+  /** Вес фасовки в граммах — для подписи на языке покупателя (AD-10). */
+  grams?: number | null;
   grind?: Grind | null;
   slug: string;
   name: string;
@@ -114,7 +116,7 @@ export async function refreshCartPrices(): Promise<string[]> {
   const ids = [...new Set(items.map((i) => i.id))];
   const [{ data: products, error: e1 }, { data: variants, error: e2 }] = await Promise.all([
     supabase().from("products").select("id, name, image_url, grind_options").in("id", ids),
-    supabase().from("product_variants").select("id, product_id, label, price, sort").in("product_id", ids),
+    supabase().from("product_variants").select("id, product_id, label, grams, price, sort").in("product_id", ids),
   ]);
   if (e1 || e2 || !products || !variants) return [];
 
@@ -137,6 +139,7 @@ export async function refreshCartPrices(): Promise<string[]> {
       ...item,
       variantId: variant.id,
       variantLabel: variant.label,
+      grams: variant.grams,
       grind,
       price: variant.price,
       name: product.name,

@@ -1,7 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { formatPrice } from "@/lib/format";
+import { joinVariant, weightText } from "@/lib/i18n/variant";
 import { GRINDS, type Grind, type ProductVariant } from "@/lib/types";
 import { AddToCart } from "./AddToCart";
 import { StickyBuyBar } from "./StickyBuyBar";
@@ -23,7 +25,11 @@ export function ProductBuy({ product, variants, grinds }: Props) {
   const [variantId, setVariantId] = useState(firstInStock?.id);
   const [grind, setGrind] = useState<Grind | null>(grinds?.[0] ?? null);
   const variant = variants.find((v) => v.id === variantId) ?? firstInStock;
+  const t = useTranslations("product");
+  const tw = useTranslations("common.weight");
+  const tc = useTranslations("common");
   if (!variant) return null;
+  const weight = (v: ProductVariant) => weightText(v.grams, v.label, tw);
 
   const onSale = variant.old_price && variant.old_price > variant.price;
   const smallest = variants.find((v) => v.grams && v.grams < 1000);
@@ -35,10 +41,11 @@ export function ProductBuy({ product, variants, grinds }: Props) {
     ...product,
     variantId: variant.id,
     variantLabel: variant.label,
+    grams: variant.grams,
     grind,
     price: variant.price,
   };
-  const grindText = GRINDS.find((g) => g.value === grind)?.label ?? null;
+  const grindText = grind ? t(`grind.${grind}`) : null;
 
   return (
     <>
@@ -47,13 +54,13 @@ export function ProductBuy({ product, variants, grinds }: Props) {
         {onSale && <span className="text-lg text-muted line-through tabular-nums">{formatPrice(variant.old_price!)}</span>}
       </div>
       <p className={`mt-2 text-sm font-semibold ${variant.stock > 0 ? "text-leaf" : "text-muted"}`}>
-        {variant.stock > 5 ? "В наличии" : variant.stock > 0 ? `Осталось ${variant.stock} шт.` : "Нет в наличии"}
+        {variant.stock > 5 ? t("inStock") : variant.stock > 0 ? t("leftPcs", { count: variant.stock }) : tc("outOfStock")}
       </p>
 
       {variants.length > 1 && (
         <fieldset className="mt-7">
-          <legend className="label">Вес</legend>
-          <div role="radiogroup" aria-label="Вес" className="grid grid-cols-2 gap-3">
+          <legend className="label">{t("weight")}</legend>
+          <div role="radiogroup" aria-label={t("weight")} className="grid grid-cols-2 gap-3">
             {variants.map((v) => {
               const active = v.id === variant.id;
               return (
@@ -68,15 +75,15 @@ export function ProductBuy({ product, variants, grinds }: Props) {
                   } ${v.stock < 1 ? "opacity-60" : ""}`}
                 >
                   {active && <span aria-hidden className="absolute inset-y-3 left-0 w-1 rounded-r bg-accent" />}
-                  <span className="block font-display text-lg font-semibold">{v.label}</span>
+                  <span className="block font-display text-lg font-semibold">{weight(v)}</span>
                   <span className="block text-sm font-bold tabular-nums">{formatPrice(v.price)}</span>
                   <span className="block text-xs text-muted">
                     {v.stock < 1
-                      ? "Нет в наличии"
+                      ? tc("outOfStock")
                       : v.grams === 1000 && kiloSaving > 0
-                        ? `Выгоднее на ${formatPrice(kiloSaving)}`
+                        ? t("cheaperBy", { amount: formatPrice(kiloSaving) })
                         : v.grams
-                          ? `${formatPrice(Math.round((v.price / v.grams) * 100))} за 100 г`
+                          ? t("per100", { price: formatPrice(Math.round((v.price / v.grams) * 100)) })
                           : ""}
                   </span>
                 </button>
@@ -88,8 +95,8 @@ export function ProductBuy({ product, variants, grinds }: Props) {
 
       {grinds && (
         <fieldset className="mt-5">
-          <legend className="label">Помол</legend>
-          <div role="radiogroup" aria-label="Помол" className="flex flex-wrap gap-2">
+          <legend className="label">{t("grindTitle")}</legend>
+          <div role="radiogroup" aria-label={t("grindTitle")} className="flex flex-wrap gap-2">
             {GRINDS.filter((g) => grinds.includes(g.value)).map((g) => {
               const active = g.value === grind;
               return (
@@ -103,12 +110,12 @@ export function ProductBuy({ product, variants, grinds }: Props) {
                     active ? "border-ink bg-ink text-paper" : "border-line hover:border-ink"
                   }`}
                 >
-                  {g.label}
+                  {t(`grind.${g.value}`)}
                 </button>
               );
             })}
           </div>
-          <p className="mt-2 text-xs text-muted">Помол не меняет цену. Мелем в день отправки.</p>
+          <p className="mt-2 text-xs text-muted">{t("grindNote")}</p>
         </fieldset>
       )}
 
@@ -121,7 +128,7 @@ export function ProductBuy({ product, variants, grinds }: Props) {
         targetId="main-buy"
         stock={variant.stock}
         product={cartProduct}
-        detail={[variant.label, grindText].filter(Boolean).join(" · ")}
+        detail={joinVariant(weight(variant), grindText)}
       />
     </>
   );
