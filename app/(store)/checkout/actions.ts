@@ -1,6 +1,10 @@
 "use server";
 
+import { getLocale, getTranslations } from "next-intl/server";
+import { localized } from "@/lib/i18n/localized";
+import { weightText } from "@/lib/i18n/variant";
 import { createClient } from "@/lib/supabase/server";
+import { parseOrderError, type OrderErrorKey } from "./errors";
 
 type Customer = {
   name: string;
@@ -10,7 +14,10 @@ type Customer = {
   comment: string;
 };
 
-type Result = { number: number } | { error: string; priceChanged?: boolean };
+// Ошибка — ключ errors.* с параметрами; клиент переводит её сам (AD-9).
+export type OrderError = { key: OrderErrorKey; params?: Record<string, string | number> };
+
+type Result = { number: number } | { error: OrderError; priceChanged?: boolean };
 
 type Line = { id: number; variant_id: number | null; qty: number; grind: string | null };
 
@@ -34,10 +41,7 @@ export async function placeOrder(items: Line[], customer: Customer, expectedTota
   if (lines.every((l) => l.variant_id !== null && priceById.has(l.variant_id))) {
     const actual = lines.reduce((sum, l) => sum + priceById.get(l.variant_id!)! * l.qty, 0);
     if (actual !== Number(expectedTotal)) {
-      return {
-        error: "Цены изменились — проверьте новый итог и подтвердите заказ ещё раз.",
-        priceChanged: true,
-      };
+      return { error: { key: "priceChanged" }, priceChanged: true };
     }
   }
 
@@ -53,11 +57,41 @@ export async function placeOrder(items: Line[], customer: Customer, expectedTota
   });
 
   if (error) {
-    // P0001 — наши собственные сообщения из create_order, их можно показать покупателю.
-    if (error.code === "P0001") return { error: error.message };
-    console.error("create_order failed", error);
-    return { error: "Не удалось оформить заказ. Попробуйте ещё раз." };
+    // P0001 — наши собственные сообщения из create_order; переводим их по коду.
+    if (error.code !== "P0001") {
+      console.error("create_order failed", error);
+      return { error: { key: "orderFailed" } };
+    }
+    const parsed = parseOrderError(error);
+    if (parsed.key !== "stockLow") return { error: { key: parsed.key } };
+    return {
+      error: { key: "stockLow", params: { name: await stockName(parsed.ruName, lines), stock: parsed.stock } },
+    };
   }
 
   return { number: Number(data) };
+}
+
+/**
+ * База называет товар по-русски: «Кения АА, 1 кг». Находим его среди позиций
+ * заказа и показываем название и вес на языке покупателя; не нашли — как есть.
+ */
+async function stockName(ruName: string, lines: Line[]) {
+  const locale = await getLocale();
+  if (locale === "ru") return ruName;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("products")
+    .select("name, name_kk, name_en, product_variants(label, grams)")
+    .in("id", [...new Set(lines.map((l) => l.id))]);
+  const tw = await getTranslations("common.weight");
+  for (const p of data ?? []) {
+    const label = ruName === p.name ? null : ruName.startsWith(`${p.name}, `) ? ruName.slice(p.name.length + 2) : undefined;
+    if (label === undefined) continue;
+    const name = localized(p, "name", locale).text;
+    if (label === null) return name;
+    const variant = (p.product_variants ?? []).find((v) => v.label === label);
+    return `${name}, ${variant ? weightText(variant.grams, variant.label, tw) : label}`;
+  }
+  return ruName;
 }

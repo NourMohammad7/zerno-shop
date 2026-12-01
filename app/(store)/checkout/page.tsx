@@ -9,12 +9,13 @@ import { formatPrice } from "@/lib/format";
 import { joinVariant, weightText } from "@/lib/i18n/variant";
 import { supabase, useSession } from "@/lib/session";
 import type { Profile } from "@/lib/types";
-import { placeOrder } from "./actions";
+import { placeOrder, type OrderError } from "./actions";
 
 export default function CheckoutPage() {
   const items = useCart();
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  // Ключ ошибки, а не текст: сообщение переводится и после смены языка (AD-9).
+  const [error, setError] = useState<OrderError | null>(null);
   const [pending, startTransition] = useTransition();
   const [done, setDone] = useState(false);
   const { ready, user } = useSession();
@@ -83,7 +84,7 @@ export default function CheckoutPage() {
       const changed = await refreshCartPrices();
       if (changed.length) {
         markUpdated(changed);
-        setError(te("priceChanged"));
+        setError({ key: "priceChanged" });
         return;
       }
 
@@ -158,7 +159,7 @@ export default function CheckoutPage() {
 
           {error && (
             <p role="alert" className="rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm font-semibold text-accent-dark sm:col-span-2">
-              {error}
+              {te(error.key, error.params)}
             </p>
           )}
 
