@@ -1,11 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 type Props = Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "className">;
 
 export function PasswordInput(props: Props) {
   const [visible, setVisible] = useState(false);
+  const t = useTranslations("common");
 
   return (
     <div className="relative">
@@ -15,7 +17,7 @@ export function PasswordInput(props: Props) {
         onClick={() => setVisible((v) => !v)}
         className="absolute inset-y-0 right-3 my-auto h-fit cursor-pointer text-xs font-semibold text-muted hover:text-ink"
       >
-        {visible ? "Скрыть" : "Показать"}
+        {visible ? t("hide") : t("show")}
       </button>
     </div>
   );

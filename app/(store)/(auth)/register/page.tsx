@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { safeNext } from "@/lib/safe-next";
 import { RegisterForm } from "./RegisterForm";
 
-export const metadata: Metadata = { title: "Регистрация" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("register") };
+}
 
 export default async function RegisterPage({
   searchParams,
@@ -12,19 +16,20 @@ export default async function RegisterPage({
 }) {
   const { next } = await searchParams;
   const target = safeNext(next);
+  const t = await getTranslations();
 
   return (
     <>
-      <h1 className="font-display text-4xl font-bold">Создать аккаунт</h1>
-      <p className="mt-2 text-muted">Минута — и заказы, избранное и адрес всегда под рукой.</p>
+      <h1 className="font-display text-4xl font-bold">{t("auth.registerTitle")}</h1>
+      <p className="mt-2 text-muted">{t("auth.registerLead")}</p>
       <RegisterForm next={target} />
       <p className="mt-8 text-sm text-muted">
-        Уже есть аккаунт?{" "}
+        {t("auth.haveAccount")}{" "}
         <Link
           href={`/login${target !== "/account" ? `?next=${encodeURIComponent(target)}` : ""}`}
           className="font-semibold text-accent underline-offset-4 hover:underline"
         >
-          Войти
+          {t("common.signIn")}
         </Link>
       </p>
     </>
