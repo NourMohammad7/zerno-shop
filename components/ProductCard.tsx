@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { formatPrice } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { AddToCart } from "./AddToCart";
@@ -8,6 +9,8 @@ import { ProductArt } from "./ProductArt";
 export function ProductCard({ product }: { product: Product }) {
   const href = `/product/${product.slug}`;
   const onSale = product.old_price && product.old_price > product.price;
+  const t = useTranslations("common");
+  const tc = useTranslations("catalog");
 
   return (
     <article className="group flex flex-col">
@@ -23,7 +26,7 @@ export function ProductCard({ product }: { product: Product }) {
           {(product.is_new || onSale) && (
             <span className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
               {product.is_new && (
-                <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-paper shadow-md">Новинка</span>
+                <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-paper shadow-md">{t("newBadge")}</span>
               )}
               {onSale && (
                 <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-paper shadow-md">
@@ -34,7 +37,7 @@ export function ProductCard({ product }: { product: Product }) {
           )}
           {product.stock > 0 && product.stock <= 5 && (
             <span className="absolute bottom-3 left-3 rounded-full bg-paper/90 px-2.5 py-1 text-xs font-bold text-ink backdrop-blur">
-              Осталось {product.stock}
+              {t("left", { count: product.stock })}
             </span>
           )}
         </Link>
@@ -54,7 +57,7 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="mt-auto flex flex-col items-start gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-baseline gap-2 whitespace-nowrap">
             <span className="text-base font-bold tabular-nums">
-              {product.variants_count > 1 && <span className="font-normal text-muted">от </span>}
+              {product.variants_count > 1 && <span className="font-normal text-muted">{t("from")} </span>}
               {formatPrice(product.price)}
             </span>
             {onSale && (
@@ -66,7 +69,7 @@ export function ProductCard({ product }: { product: Product }) {
           {/* Если нужно выбрать вес или помол — ведём на страницу товара. */}
           {product.variants_count > 1 || product.grind_options ? (
             <Link href={href} className={`btn btn-sm whitespace-nowrap ${product.stock < 1 ? "pointer-events-none opacity-50" : ""}`}>
-              {product.stock < 1 ? "Нет в наличии" : "Выбрать"}
+              {product.stock < 1 ? t("outOfStock") : tc("choose")}
             </Link>
           ) : (
             <AddToCart

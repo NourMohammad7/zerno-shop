@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { favorites, useSession } from "@/lib/session";
 
@@ -15,6 +16,7 @@ export function FavoriteButton({ productId, variant = "icon", className = "" }: 
   const router = useRouter();
   const pathname = usePathname();
   const active = ids.has(productId);
+  const t = useTranslations("common");
 
   async function toggle(event: React.MouseEvent) {
     event.preventDefault();
@@ -25,7 +27,7 @@ export function FavoriteButton({ productId, variant = "icon", className = "" }: 
     else if (pathname === "/account/favorites") router.refresh();
   }
 
-  const label = active ? "Убрать из избранного" : "В избранное";
+  const label = active ? t("favoriteRemove") : t("favoriteAdd");
   const heart = (
     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden>
       <path
@@ -47,7 +49,7 @@ export function FavoriteButton({ productId, variant = "icon", className = "" }: 
         className={`btn-outline ${active ? "border-accent text-accent" : ""} ${className}`}
       >
         {heart}
-        {active ? "В избранном" : "В избранное"}
+        {active ? t("inFavorites") : t("favoriteAdd")}
       </button>
     );
   }

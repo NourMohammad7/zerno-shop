@@ -1,23 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { ProductCard } from "@/components/ProductCard";
 import { cleanQuery, searchFilter } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
 import type { Category, Product } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Каталог" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: t("catalog") };
+}
 
 const SORTS = [
-  { value: "new", label: "Сначала новые" },
-  { value: "cheap", label: "Сначала дешевле" },
-  { value: "expensive", label: "Сначала дороже" },
-];
+  { value: "new", key: "sortNew" },
+  { value: "cheap", key: "sortCheap" },
+  { value: "expensive", key: "sortExpensive" },
+] as const;
 
 type Search = { category?: string; q?: string; sort?: string };
 
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<Search> }) {
   const { category: categorySlug, q = "", sort = "new" } = await searchParams;
   const supabase = await createClient();
+  const t = await getTranslations("catalog");
 
   const { data: categoryRows } = await supabase.from("categories").select("*").order("sort");
   const categories = (categoryRows ?? []) as Category[];
@@ -51,11 +56,11 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto max-w-6xl px-5 pt-12">
       <h1 className="font-display text-4xl font-bold md:text-5xl">
-        {current ? current.name : "Каталог"}
+        {current ? current.name : t("title")}
       </h1>
 
       <div className="mt-8 flex flex-wrap gap-2">
-        <Link href={link()} className={chip(!current)}>Все товары</Link>
+        <Link href={link()} className={chip(!current)}>{t("all")}</Link>
         {categories.map((category) => (
           <Link key={category.id} href={link(category.slug)} className={chip(current?.id === category.id)}>
             {category.name}
@@ -69,22 +74,22 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           type="search"
           name="q"
           defaultValue={q}
-          placeholder="Название или вкус"
+          placeholder={t("queryPlaceholder")}
           className="input max-w-xs"
         />
         <select name="sort" defaultValue={sort} className="input w-auto">
           {SORTS.map((s) => (
-            <option key={s.value} value={s.value}>{s.label}</option>
+            <option key={s.value} value={s.value}>{t(s.key)}</option>
           ))}
         </select>
-        <button className="btn-outline">Показать</button>
+        <button className="btn-outline">{t("show")}</button>
       </form>
 
       {products.length === 0 ? (
         <div className="panel mt-10 p-10 text-center">
-          <p className="font-display text-2xl font-semibold">Ничего не нашлось</p>
-          <p className="mt-2 text-sm text-muted">Попробуйте другой запрос или категорию.</p>
-          <Link href="/catalog" className="btn mt-6">Сбросить фильтры</Link>
+          <p className="font-display text-2xl font-semibold">{t("emptyTitle")}</p>
+          <p className="mt-2 text-sm text-muted">{t("emptyText")}</p>
+          <Link href="/catalog" className="btn mt-6">{t("reset")}</Link>
         </div>
       ) : (
         <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
