@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { cart, cartKey, cartTotal, refreshCartPrices, useCart } from "@/lib/cart";
-import { formatPrice, variantText } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
+import { joinVariant, weightText } from "@/lib/i18n/variant";
 import { supabase, useSession } from "@/lib/session";
 import type { Profile } from "@/lib/types";
 import { placeOrder } from "./actions";
@@ -19,6 +21,14 @@ export default function CheckoutPage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   // Строки, у которых поменялась цена, — показываем пометку «Цена обновлена».
   const [updated, setUpdated] = useState<Set<string>>(new Set());
+  const t = useTranslations("checkout");
+  const tc = useTranslations("common");
+  const tCart = useTranslations("cart");
+  const te = useTranslations("errors");
+  const tw = useTranslations("common.weight");
+  const tg = useTranslations("product.grind");
+  const detailOf = (item: (typeof items)[number]) =>
+    joinVariant(weightText(item.grams, item.variantLabel, tw), item.grind ? tg(item.grind) : null);
 
   const markUpdated = (ids: string[]) => {
     if (ids.length) setUpdated((prev) => new Set([...prev, ...ids]));
@@ -58,9 +68,9 @@ export default function CheckoutPage() {
   if (items.length === 0 && !done) {
     return (
       <div className="mx-auto max-w-xl px-5 pt-24 text-center">
-        <h1 className="font-display text-4xl font-bold">Нечего оформлять</h1>
-        <p className="mt-3 text-muted">Сначала добавьте товары в корзину.</p>
-        <Link href="/catalog" className="btn mt-8">Перейти в каталог</Link>
+        <h1 className="font-display text-4xl font-bold">{t("nothingTitle")}</h1>
+        <p className="mt-3 text-muted">{t("nothingText")}</p>
+        <Link href="/catalog" className="btn mt-8">{tc("goToCatalog")}</Link>
       </div>
     );
   }
@@ -73,7 +83,7 @@ export default function CheckoutPage() {
       const changed = await refreshCartPrices();
       if (changed.length) {
         markUpdated(changed);
-        setError("Цены изменились — проверьте новый итог и подтвердите заказ ещё раз.");
+        setError(te("priceChanged"));
         return;
       }
 
@@ -101,13 +111,16 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-12">
-      <h1 className="font-display text-4xl font-bold md:text-5xl">Оформление заказа</h1>
+      <h1 className="font-display text-4xl font-bold md:text-5xl">{t("title")}</h1>
       {ready && !user && (
         <p className="mt-4 text-sm text-muted">
-          <Link href="/login?next=/checkout" className="font-semibold text-accent underline-offset-4 hover:underline">
-            Войдите
-          </Link>
-          , чтобы заказ сохранился в личном кабинете, а данные подставились сами. Или оформите как гость.
+          {t.rich("signInHint", {
+            link: (chunks) => (
+              <Link href="/login?next=/checkout" className="font-semibold text-accent underline-offset-4 hover:underline">
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       )}
 
@@ -123,23 +136,23 @@ export default function CheckoutPage() {
           className="grid gap-5 sm:grid-cols-2"
         >
           <div>
-            <label className="label" htmlFor="name">Имя</label>
+            <label className="label" htmlFor="name">{t("name")}</label>
             <input id="name" name="name" defaultValue={prefill.name} required maxLength={120} autoComplete="name" className="input" />
           </div>
           <div>
-            <label className="label" htmlFor="phone">Телефон</label>
+            <label className="label" htmlFor="phone">{t("phone")}</label>
             <input id="phone" name="phone" defaultValue={prefill.phone} type="tel" required minLength={3} maxLength={40} autoComplete="tel" className="input" />
           </div>
           <div className="sm:col-span-2">
-            <label className="label" htmlFor="email">Почта (необязательно)</label>
+            <label className="label" htmlFor="email">{t("emailOptional")}</label>
             <input id="email" name="email" defaultValue={prefill.email} type="email" maxLength={200} autoComplete="email" className="input" />
           </div>
           <div className="sm:col-span-2">
-            <label className="label" htmlFor="address">Адрес доставки</label>
+            <label className="label" htmlFor="address">{t("address")}</label>
             <input id="address" name="address" defaultValue={prefill.address} required maxLength={500} autoComplete="street-address" className="input" />
           </div>
           <div className="sm:col-span-2">
-            <label className="label" htmlFor="comment">Комментарий (необязательно)</label>
+            <label className="label" htmlFor="comment">{t("commentOptional")}</label>
             <textarea id="comment" name="comment" rows={3} maxLength={1000} className="input" />
           </div>
 
@@ -151,27 +164,25 @@ export default function CheckoutPage() {
 
           <div className="sm:col-span-2">
             <button className="btn" disabled={pending}>
-              {pending ? "Оформляем…" : "Подтвердить заказ"}
+              {pending ? t("submitting") : t("submit")}
             </button>
             <p className="mt-3 text-sm text-muted">
-              Оплата при получении. Мы позвоним, чтобы подтвердить заказ и время доставки.
+              {t("payNote")}
             </p>
           </div>
         </form>
 
         <aside className="panel h-fit p-6">
-          <h2 className="font-display text-xl font-semibold">Ваш заказ</h2>
+          <h2 className="font-display text-xl font-semibold">{t("yourOrder")}</h2>
           <ul className="mt-4 space-y-3 text-sm">
             {items.map((item) => (
               <li key={cartKey(item)} className="flex justify-between gap-4">
                 <span>
                   {item.name} <span className="text-muted">× {item.qty}</span>
-                  {variantText(item.variantLabel, item.grind) && (
-                    <span className="block text-xs text-muted">{variantText(item.variantLabel, item.grind)}</span>
-                  )}
+                  {detailOf(item) && <span className="block text-xs text-muted">{detailOf(item)}</span>}
                   {updated.has(cartKey(item)) && (
                     <span className="mt-1 block w-fit rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent-dark">
-                      Цена обновлена
+                      {tCart("priceUpdated")}
                     </span>
                   )}
                 </span>
@@ -182,11 +193,11 @@ export default function CheckoutPage() {
             ))}
           </ul>
           <div className="mt-5 flex items-baseline justify-between border-t border-line pt-4">
-            <span className="text-muted">Итого</span>
+            <span className="text-muted">{t("total")}</span>
             <span className="text-2xl font-bold tabular-nums">{formatPrice(cartTotal(items))}</span>
           </div>
           <Link href="/cart" className="mt-4 block text-sm font-semibold text-muted hover:text-ink">
-            Изменить корзину
+            {t("editCart")}
           </Link>
         </aside>
       </div>
