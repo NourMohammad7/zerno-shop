@@ -112,6 +112,31 @@ export function ProductForm({ product, categories }: { product?: Product; catego
           />
         </div>
         <fieldset className="sm:col-span-2">
+          <legend className="label">Переводы</legend>
+          <p className="mb-3 text-xs text-muted">
+            Необязательно. Пустое поле — на казахской и английской версии сайта будет русский текст.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(["kk", "en"] as const).map((lang) => (
+              <div key={lang} lang={lang} className="space-y-3 rounded-xl border border-line p-4">
+                <p lang="ru" className="text-sm font-bold">{lang === "kk" ? "Қазақша (ҚАЗ)" : "English (EN)"}</p>
+                <div>
+                  <label lang="ru" className="label" htmlFor={`name_${lang}`}>Название</label>
+                  <input id={`name_${lang}`} name={`name_${lang}`} maxLength={120} defaultValue={product?.[`name_${lang}`] ?? ""} className="input" />
+                </div>
+                <div>
+                  <label lang="ru" className="label" htmlFor={`subtitle_${lang}`}>Короткое описание</label>
+                  <input id={`subtitle_${lang}`} name={`subtitle_${lang}`} maxLength={200} defaultValue={product?.[`subtitle_${lang}`] ?? ""} className="input" />
+                </div>
+                <div>
+                  <label lang="ru" className="label" htmlFor={`description_${lang}`}>Описание</label>
+                  <textarea id={`description_${lang}`} name={`description_${lang}`} rows={4} maxLength={5000} defaultValue={product?.[`description_${lang}`] ?? ""} className="input" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="sm:col-span-2">
           <legend className="label">Фасовки и цены, ₸</legend>
           <p className="mb-3 text-xs text-muted">
             У каждой фасовки своя цена и остаток. На сайте у товара будет цена «от» самой дешёвой.

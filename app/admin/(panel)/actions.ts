@@ -22,6 +22,20 @@ export async function signOut() {
   redirect("/admin/login");
 }
 
+/**
+ * Переводы каталога (AD-11): пустое поле сохраняется как null — на сайте
+ * тогда показывается русский текст. Поле, которого нет в форме (например,
+ * форма открыта в старой вкладке), не трогаем, чтобы не стереть перевод.
+ */
+function translations(form: FormData, limits: Record<string, number>) {
+  const out: Record<string, string | null> = {};
+  for (const [field, max] of Object.entries(limits)) {
+    if (!form.has(field)) continue;
+    out[field] = String(form.get(field) ?? "").trim().slice(0, max) || null;
+  }
+  return out;
+}
+
 export async function saveProduct(_prev: string | null, form: FormData): Promise<string | null> {
   const { supabase } = await requireAdmin();
 
@@ -88,6 +102,14 @@ export async function saveProduct(_prev: string | null, form: FormData): Promise
     art: ART_KINDS.some((k) => k.value === art) ? art : "bag",
     color: /^#[0-9a-f]{6}$/i.test(color) ? color : "#b4532a",
     image_url: imageUrl || null,
+    ...translations(form, {
+      name_kk: 120,
+      name_en: 120,
+      subtitle_kk: 200,
+      subtitle_en: 200,
+      description_kk: 5000,
+      description_en: 5000,
+    }),
   };
 
   // Цена «от», старая цена и остаток товара база считает из фасовок сама (триггер);
@@ -164,7 +186,7 @@ export async function addCategory(_prev: string | null, form: FormData): Promise
 
   const { error } = await supabase
     .from("categories")
-    .insert({ name, slug, sort: Number(form.get("sort")) || 0 });
+    .insert({ name, slug, sort: Number(form.get("sort")) || 0, ...translations(form, { name_kk: 80, name_en: 80 }) });
 
   if (error) {
     return error.code === "23505" ? "Категория с таким адресом уже есть" : "Не удалось добавить категорию";

@@ -13,6 +13,16 @@ export function CategoryForm() {
         <label className="label" htmlFor="name">Название</label>
         <input id="name" name="name" required maxLength={80} className="input" />
       </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className="label" htmlFor="name_kk">Название (ҚАЗ)</label>
+          <input id="name_kk" name="name_kk" maxLength={80} lang="kk" placeholder="Необязательно" className="input" />
+        </div>
+        <div>
+          <label className="label" htmlFor="name_en">Название (EN)</label>
+          <input id="name_en" name="name_en" maxLength={80} lang="en" placeholder="Необязательно" className="input" />
+        </div>
+      </div>
       <div>
         <label className="label" htmlFor="slug">Адрес</label>
         <input id="slug" name="slug" maxLength={80} placeholder="Заполнится из названия" className="input" />
