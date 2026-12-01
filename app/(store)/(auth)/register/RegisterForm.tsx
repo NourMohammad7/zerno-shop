@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { PasswordInput } from "@/components/PasswordInput";
 import { supabase } from "@/lib/session";
@@ -19,7 +18,6 @@ function strength(password: string) {
 const LEVELS = ["Слишком короткий", "Слабый", "Нормальный", "Хороший", "Надёжный"];
 
 export function RegisterForm({ next }: { next: string }) {
-  const router = useRouter();
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -69,8 +67,8 @@ export function RegisterForm({ next }: { next: string }) {
         return;
       }
 
-      router.replace(next);
-      router.refresh();
+      // Полный переход: роутер мог закешировать редирект на вход, полученный до регистрации.
+      window.location.assign(next);
     });
   }
 
@@ -87,7 +85,14 @@ export function RegisterForm({ next }: { next: string }) {
   }
 
   return (
-    <form action={submit} className="mt-8 space-y-5">
+    <form
+      onSubmit={(e) => {
+        // onSubmit вместо action: React не очищает форму, и введённое остаётся после ошибки.
+        e.preventDefault();
+        submit(new FormData(e.currentTarget));
+      }}
+      className="mt-8 space-y-5"
+    >
       <div>
         <label className="label" htmlFor="name">Как к вам обращаться</label>
         <input id="name" name="name" required maxLength={120} autoComplete="name" className="input" />

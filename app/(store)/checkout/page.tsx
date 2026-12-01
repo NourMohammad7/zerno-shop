@@ -113,7 +113,15 @@ export default function CheckoutPage() {
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_340px]">
         {/* key пересоздаёт форму, когда профиль загрузился, чтобы подставились значения. */}
-        <form key={profile ? "profile" : user ? "user" : "guest"} action={submit} className="grid gap-5 sm:grid-cols-2">
+        <form
+          key={profile ? "profile" : user ? "user" : "guest"}
+          onSubmit={(e) => {
+            // onSubmit вместо action: React не очищает форму, и введённое остаётся после ошибки.
+            e.preventDefault();
+            submit(new FormData(e.currentTarget));
+          }}
+          className="grid gap-5 sm:grid-cols-2"
+        >
           <div>
             <label className="label" htmlFor="name">Имя</label>
             <input id="name" name="name" defaultValue={prefill.name} required maxLength={120} autoComplete="name" className="input" />

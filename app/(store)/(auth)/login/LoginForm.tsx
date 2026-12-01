@@ -1,12 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { PasswordInput } from "@/components/PasswordInput";
 import { supabase } from "@/lib/session";
 
 export function LoginForm({ next, notice }: { next: string; notice: string | null }) {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(notice);
   const [pending, startTransition] = useTransition();
 
@@ -27,13 +25,21 @@ export function LoginForm({ next, notice }: { next: string; notice: string | nul
         return;
       }
 
-      router.replace(next);
-      router.refresh();
+      // Полный переход, а не router.replace: роутер мог закешировать
+      // ответ «/account → /login», полученный до входа, и вернуть на вход.
+      window.location.assign(next);
     });
   }
 
   return (
-    <form action={submit} className="mt-8 space-y-5">
+    <form
+      onSubmit={(e) => {
+        // onSubmit вместо action: React не очищает форму, и почта остаётся после ошибки.
+        e.preventDefault();
+        submit(new FormData(e.currentTarget));
+      }}
+      className="mt-8 space-y-5"
+    >
       <div>
         <label className="label" htmlFor="email">Почта</label>
         <input id="email" name="email" type="email" required autoComplete="email" className="input" />
