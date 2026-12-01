@@ -20,10 +20,3 @@ export const LOCALE_NAMES: Record<Locale, { name: string; code: string }> = {
   kk: { name: "Қазақша", code: "ҚАЗ" },
   en: { name: "English", code: "EN" },
 };
-
-/** Cookie that reveals the language switchers before public launch. */
-export const PREVIEW_COOKIE = "zerno-preview";
-
-export function switcherVisible(cookieValue: string | undefined): boolean {
-  return cookieValue === "1";
-}

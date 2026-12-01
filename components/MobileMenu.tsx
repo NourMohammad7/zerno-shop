@@ -15,7 +15,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
  * Пока шторка открыта, страница под ней не прокручивается, а фокус клавиатуры
  * не уходит из шторки.
  */
-export function MobileMenu({ categories, showSwitcher = false }: { categories: NavCategory[]; showSwitcher?: boolean }) {
+export function MobileMenu({ categories }: { categories: NavCategory[] }) {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -183,7 +183,7 @@ export function MobileMenu({ categories, showSwitcher = false }: { categories: N
           </nav>
 
           <MenuAccount />
-          {showSwitcher && <MenuLanguage />}
+          <MenuLanguage />
         </div>
       </div>,
       document.body,

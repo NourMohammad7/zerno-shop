@@ -15,7 +15,7 @@ const heading = "text-xs font-bold tracking-[0.14em] text-paper/60 uppercase";
  * и часы работы) и нижняя строка с переключателем языка.
  * Почты, телефона и соцсетей нет — ни ссылок, ни заглушек (AD-14).
  */
-export async function Footer({ categories, showSwitcher }: { categories: NavCategory[]; showSwitcher: boolean }) {
+export async function Footer({ categories }: { categories: NavCategory[] }) {
   const t = await getTranslations("footer");
   const tc = await getTranslations("common");
   const tl = await getTranslations("language");
@@ -80,12 +80,10 @@ export async function Footer({ categories, showSwitcher }: { categories: NavCate
           </div>
         </div>
 
-        {showSwitcher && (
-          <div className="mt-10 md:hidden">
-            <p className={`${heading} pb-2`}>{tl("label")}</p>
-            <LanguageSwitcher variant="segmented" />
-          </div>
-        )}
+        <div className="mt-10 md:hidden">
+          <p className={`${heading} pb-2`}>{tl("label")}</p>
+          <LanguageSwitcher variant="segmented" />
+        </div>
 
         <div className="mt-10 flex flex-col gap-4 border-t border-paper/10 pt-6 text-xs text-paper/60 md:flex-row md:items-center md:justify-between">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -104,12 +102,10 @@ export async function Footer({ categories, showSwitcher }: { categories: NavCate
             </span>
             <AdminLinkWithDot />
           </p>
-          {showSwitcher && (
-            <div className="hidden items-center gap-3 md:flex">
-              <span className="uppercase tracking-[0.14em]">{tl("label")}</span>
-              <LanguageSwitcher variant="segmented" className="w-56" />
-            </div>
-          )}
+          <div className="hidden items-center gap-3 md:flex">
+            <span className="uppercase tracking-[0.14em]">{tl("label")}</span>
+            <LanguageSwitcher variant="segmented" className="w-56" />
+          </div>
         </div>
       </div>
     </footer>
