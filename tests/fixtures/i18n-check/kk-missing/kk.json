@@ -1,0 +1,51 @@
+{
+  "common": {
+    "k": "v"
+  },
+  "meta": {
+    "k": "v"
+  },
+  "header": {
+    "k": "v"
+  },
+  "nav": {
+    "k": "v"
+  },
+  "search": {
+    "k": "v"
+  },
+  "catalog": {
+    "k": "v"
+  },
+  "product": {
+    "k": "v"
+  },
+  "cart": {
+    "k": "v",
+    "weight": {}
+  },
+  "checkout": {
+    "k": "v"
+  },
+  "auth": {
+    "k": "v"
+  },
+  "account": {
+    "k": "v"
+  },
+  "order": {
+    "k": "v"
+  },
+  "footer": {
+    "k": "v"
+  },
+  "errors": {
+    "k": "v"
+  },
+  "video": {
+    "k": "v"
+  },
+  "language": {
+    "k": "v"
+  }
+}

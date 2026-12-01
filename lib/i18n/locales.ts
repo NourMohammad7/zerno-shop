@@ -4,8 +4,14 @@ export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "ru";
 
+export const LOCALE_COOKIE = "NEXT_LOCALE";
+
 export function isLocale(v: unknown): v is Locale {
   return typeof v === "string" && (LOCALES as readonly string[]).includes(v);
+}
+
+export function resolveLocale(raw: unknown): Locale {
+  return isLocale(raw) ? raw : DEFAULT_LOCALE;
 }
 
 /** Native names and short codes. Never translated. */

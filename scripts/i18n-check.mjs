@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const NAMESPACES = [
@@ -7,7 +7,9 @@ const NAMESPACES = [
   "checkout", "auth", "account", "order", "footer", "errors", "video", "language",
 ];
 const FILES = ["ru.json", "kk.json", "en.json"];
-const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "messages");
+const dir = process.argv[2]
+  ? resolve(process.argv[2])
+  : join(dirname(fileURLToPath(import.meta.url)), "..", "messages");
 
 function leafKeys(node, prefix = "", out = new Set()) {
   for (const [key, value] of Object.entries(node)) {
