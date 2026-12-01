@@ -27,8 +27,12 @@ export function totalsByCurrency(orders: { total: number; currency?: Currency | 
   return totals;
 }
 
-export function formatDate(value: string) {
-  return new Intl.DateTimeFormat("ru-RU", {
+// Тег Intl для языка сайта; часовой пояс пока прежний (AD-7).
+const DATE_LOCALE: Record<string, string> = { ru: "ru-RU", kk: "kk-KZ", en: "en-GB" };
+
+/** Админка вызывает без языка — по-русски. */
+export function formatDate(value: string, locale = "ru") {
+  return new Intl.DateTimeFormat(DATE_LOCALE[locale] ?? "ru-RU", {
     day: "numeric",
     month: "short",
     hour: "2-digit",

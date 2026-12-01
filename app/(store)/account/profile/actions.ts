@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 
-export type ProfileState = { ok: boolean; message: string } | null;
+// Ключ сообщения вместо текста — клиент переведёт его на язык покупателя (AD-9).
+export type ProfileState = { ok: true; key: "saved" } | { ok: false; key: "nameRequired" | "saveFailed" } | null;
 
 export async function updateProfile(_prev: ProfileState, form: FormData): Promise<ProfileState> {
   const { supabase, user } = await requireUser("/account/profile");
@@ -12,17 +13,17 @@ export async function updateProfile(_prev: ProfileState, form: FormData): Promis
   const phone = String(form.get("phone") ?? "").trim().slice(0, 40);
   const address = String(form.get("address") ?? "").trim().slice(0, 500);
 
-  if (!full_name) return { ok: false, message: "Укажите имя" };
+  if (!full_name) return { ok: false, key: "nameRequired" };
 
   const { error } = await supabase.from("profiles").update({ full_name, phone, address }).eq("id", user.id);
   if (error) {
     console.error("profile update failed", error);
-    return { ok: false, message: "Не удалось сохранить. Попробуйте ещё раз." };
+    return { ok: false, key: "saveFailed" };
   }
 
   // Имя в шапке берётся из метаданных сессии — обновим и их.
   await supabase.auth.updateUser({ data: { full_name } });
 
   revalidatePath("/account", "layout");
-  return { ok: true, message: "Сохранено" };
+  return { ok: true, key: "saved" };
 }

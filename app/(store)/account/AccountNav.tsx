@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/account", label: "Заказы" },
-  { href: "/account/favorites", label: "Избранное" },
-  { href: "/account/profile", label: "Профиль" },
-];
+  { href: "/account", key: "tabOrders" },
+  { href: "/account/favorites", key: "tabFavorites" },
+  { href: "/account/profile", key: "tabProfile" },
+] as const;
 
 export function AccountNav() {
   const pathname = usePathname();
+  const t = useTranslations("account");
 
   return (
     <nav className="mt-8 flex gap-1 overflow-x-auto border-b border-line">
@@ -25,7 +27,7 @@ export function AccountNav() {
               active ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink"
             }`}
           >
-            {tab.label}
+            {t(tab.key)}
           </Link>
         );
       })}

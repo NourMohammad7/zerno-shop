@@ -1,11 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { supabase } from "@/lib/session";
 
 export function SignOutButton() {
   const router = useRouter();
+  const t = useTranslations("common");
   const [pending, startTransition] = useTransition();
 
   return (
@@ -21,7 +23,7 @@ export function SignOutButton() {
         })
       }
     >
-      {pending ? "Выходим…" : "Выйти"}
+      {pending ? t("signingOut") : t("signOut")}
     </button>
   );
 }

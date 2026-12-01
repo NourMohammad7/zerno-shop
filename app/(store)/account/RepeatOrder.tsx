@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { cart, type CartItem } from "@/lib/cart";
 
@@ -8,6 +9,7 @@ export type RepeatItem = Omit<CartItem, "qty"> & { stock: number };
 /** Кладёт в корзину то, что ещё продаётся, — ту же фасовку и помол по текущим ценам. */
 export function RepeatOrder({ items }: { items: (RepeatItem & { qty: number })[] }) {
   const router = useRouter();
+  const t = useTranslations("account");
 
   function repeat() {
     for (const item of items) {
@@ -16,6 +18,7 @@ export function RepeatOrder({ items }: { items: (RepeatItem & { qty: number })[]
           id: item.id,
           variantId: item.variantId,
           variantLabel: item.variantLabel,
+          grams: item.grams,
           grind: item.grind,
           slug: item.slug,
           name: item.name,
@@ -32,7 +35,7 @@ export function RepeatOrder({ items }: { items: (RepeatItem & { qty: number })[]
 
   return (
     <button type="button" onClick={repeat} className="btn btn-sm">
-      Повторить заказ
+      {t("repeat")}
     </button>
   );
 }
