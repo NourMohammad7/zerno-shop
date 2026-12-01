@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Manrope, Noto_Serif_Display, Onest, Playfair_Display } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -32,14 +32,14 @@ const notoSerifDisplay = Noto_Serif_Display({
   preload: false,
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Зерно — кофе, чай и всё для заваривания",
-    template: "%s — Зерно",
-  },
-  description:
-    "Интернет-магазин свежеобжаренного кофе, листового чая и аксессуаров для заваривания.",
-};
+// Заголовок вкладки и описание — на языке покупателя (AD-13).
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return {
+    title: { default: t("title"), template: "%s — Зерно" },
+    description: t("description"),
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (

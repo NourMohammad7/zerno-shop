@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ProductArt } from "@/components/ProductArt";
 import { ProductCard } from "@/components/ProductCard";
 import { createClient } from "@/lib/supabase/server";
@@ -16,14 +17,15 @@ const CATEGORY_ART: Record<string, { art: string; color: string; image?: string 
   cups: { art: "cup", color: "#c9692f", image: `${CATALOG_PHOTOS}/ceramic-cup.jpg` },
 };
 
-const PERKS = [
-  { title: "Обжарка каждую неделю", text: "Отправляем кофе не старше десяти дней после обжарки." },
-  { title: "Доставка за 1–3 дня", text: "Курьером по городу или в пункт выдачи по всей стране." },
-  { title: "Поможем выбрать", text: "Подскажем зерно под ваш способ заваривания и вкус." },
-];
+const PERKS = ["roast", "delivery", "help"] as const;
+const MARQUEE = ["roast", "tea", "delivery", "payment", "help", "ceramics"] as const;
 
 export default async function HomePage() {
   const supabase = await createClient();
+  const t = await getTranslations("home");
+  const tv = await getTranslations("video");
+  const tc = await getTranslations("common");
+  const locale = await getLocale();
   const [{ data: categories }, { data: featured }, { count: productCount }] = await Promise.all([
     supabase.from("categories").select("*").order("sort"),
     supabase
@@ -41,7 +43,7 @@ export default async function HomePage() {
       <section className="relative isolate flex min-h-[calc(100svh-4rem)] items-end overflow-hidden bg-ink text-paper md:items-center">
         <Image
           src="/hero-barista.jpg"
-          alt="Бариста наливает молоко в чашку"
+          alt={t("heroAlt")}
           fill
           priority
           sizes="100vw"
@@ -57,37 +59,39 @@ export default async function HomePage() {
           <div className="md:ml-auto md:max-w-xl">
             <p className="inline-flex items-center gap-2 rounded-full border border-paper/20 bg-paper/10 px-3 py-1.5 text-xs font-bold tracking-[0.18em] text-paper uppercase backdrop-blur">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-              Свежая обжарка каждую неделю
+              {t("badge")}
             </p>
             <h1 className="mt-6 font-display text-5xl leading-[1.04] font-bold tracking-tight md:text-7xl">
-              Хорошая чашка начинается{" "}
-              <span className="text-[#e8a87c] italic">
-                <span className="shimmer pr-[0.1em]" style={{ "--shine": "#fff4e6" } as React.CSSProperties}>
-                  с&nbsp;зерна
-                </span>
-              </span>
+              {t.rich("title", {
+                accent: (chunks) => (
+                  <span className="text-[#e8a87c] italic">
+                    <span className="shimmer pr-[0.1em] whitespace-nowrap" style={{ "--shine": "#fff4e6" } as React.CSSProperties}>
+                      {chunks}
+                    </span>
+                  </span>
+                ),
+              })}
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-paper/80">
-              Обжариваем небольшими партиями, подбираем чай у проверенных хозяйств и продаём
-              только то, чем завариваем сами.
+              {t("lead")}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/catalog" className="btn group/btn bg-accent hover:bg-paper hover:text-ink">
-                Смотреть каталог
+                {t("toCatalog")}
                 <span className="transition-transform group-hover/btn:translate-x-1">→</span>
               </Link>
               <Link
                 href="/catalog?category=coffee"
                 className="btn-outline border-paper/40 text-paper hover:border-paper hover:bg-paper/10"
               >
-                Выбрать кофе
+                {t("chooseCoffee")}
               </Link>
             </div>
             <dl className="mt-10 flex gap-8 text-sm">
               {[
-                [String(productCount ?? 0), "товаров в каталоге"],
-                ["1–3", "дня доставка"],
-                ["10", "дней максимум от обжарки"],
+                [String(productCount ?? 0), t("statProducts")],
+                ["1–3", t("statDelivery")],
+                ["10", t("statRoast")],
               ].map(([value, label]) => (
                 <div key={label}>
                   <dt className="font-display text-3xl font-bold">{value}</dt>
@@ -103,14 +107,7 @@ export default async function HomePage() {
         <div className="marquee flex w-max">
           {[0, 1].map((copy) => (
             <div key={copy} className="flex shrink-0 items-center">
-              {[
-                "Свежая обжарка",
-                "Листовой чай",
-                "Доставка за 1–3 дня",
-                "Оплата при получении",
-                "Поможем выбрать зерно",
-                "Посуда ручной работы",
-              ].map((text) => (
+              {MARQUEE.map((key) => t(`marquee.${key}`)).map((text) => (
                 <span key={text} className="flex items-center gap-8 px-4 font-display text-lg whitespace-nowrap">
                   {text}
                   <span className="text-accent">✦</span>
@@ -147,9 +144,9 @@ export default async function HomePage() {
 
       <section className="mx-auto max-w-6xl px-5 py-12">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="font-display text-3xl font-bold md:text-4xl">Выбор недели</h2>
+          <h2 className="font-display text-3xl font-bold md:text-4xl">{t("weekPick")}</h2>
           <Link href="/catalog" className="text-sm font-semibold text-accent underline underline-offset-4">
-            Весь каталог
+            {tc("allCatalog")}
           </Link>
         </div>
         <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
@@ -162,14 +159,12 @@ export default async function HomePage() {
       <section id="tour" className="mx-auto max-w-6xl px-5 py-12">
         <div className="grid items-center gap-8 lg:grid-cols-[1fr_2fr]">
           <div>
-            <p className="text-xs font-bold tracking-[0.2em] text-accent uppercase">Видео · 1,5 минуты</p>
-            <h2 className="mt-3 font-display text-3xl font-bold md:text-4xl">Как устроен магазин</h2>
-            <p className="mt-4 leading-relaxed text-muted">
-              Каталог, корзина, регистрация и личный кабинет с заказами и избранным — коротко
-              показываем, как выбрать кофе и оформить заказ.
-            </p>
-            <Link href="/register" className="btn mt-6">Создать аккаунт</Link>
+            <p className="text-xs font-bold tracking-[0.2em] text-accent uppercase">{tv("kicker")}</p>
+            <h2 className="mt-3 font-display text-3xl font-bold md:text-4xl">{tv("title")}</h2>
+            <p className="mt-4 leading-relaxed text-muted">{tv("text")}</p>
+            <Link href="/register" className="btn mt-6">{tc("createAccount")}</Link>
           </div>
+          <figure>
           <video
             controls
             playsInline
@@ -178,15 +173,26 @@ export default async function HomePage() {
             className="aspect-video w-full rounded-3xl border border-line bg-ink shadow-2xl shadow-ink/15"
           >
             <source src="/video/zerno-tour.mp4" type="video/mp4" />
-            Ваш браузер не поддерживает видео.{" "}
-            <a href="/video/zerno-tour.mp4">Скачать ролик</a>
+            {tv("unsupported")}{" "}
+            <a href="/video/zerno-tour.mp4">{tv("download")}</a>
           </video>
+          {/* Ролик озвучен по-русски: на ҚАЗ и EN предупреждаем об этом (UX-DR7). */}
+          {locale !== "ru" && (
+            <figcaption className="mt-3 flex items-center gap-2 text-sm text-muted">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 8v5M12 16.5v.5" strokeLinecap="round" />
+              </svg>
+              {tv("inRussian")}
+            </figcaption>
+          )}
+          </figure>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-12">
         <div className="grid gap-4 md:grid-cols-3">
-          {PERKS.map((perk) => (
+          {PERKS.map((key) => ({ title: t(`perks.${key}Title`), text: t(`perks.${key}Text`) })).map((perk) => (
             <div
               key={perk.title}
               className="panel p-6 transition duration-300 hover:-translate-y-1 hover:border-accent/50"
