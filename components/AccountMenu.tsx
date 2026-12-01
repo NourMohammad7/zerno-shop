@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { supabase, useSession } from "@/lib/session";
+import { HEADER_MENU_EVENT } from "./LanguageSwitcher";
 
 /**
  * Меню аккаунта в шапке (от 768 px; на телефоне то же самое — внизу шторки).
@@ -22,8 +23,18 @@ export function AccountMenu() {
   const menuRef = useRef<HTMLDivElement>(null);
   const id = useId();
 
+  // Меню аккаунта и меню языка не открыты одновременно.
+  useEffect(() => {
+    const onOther = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== id) setOpen(false);
+    };
+    window.addEventListener(HEADER_MENU_EVENT, onOther);
+    return () => window.removeEventListener(HEADER_MENU_EVENT, onOther);
+  }, [id]);
+
   useEffect(() => {
     if (!open) return;
+    window.dispatchEvent(new CustomEvent(HEADER_MENU_EVENT, { detail: id }));
     const items = () => [...(menuRef.current?.querySelectorAll<HTMLElement>("[role='menuitem']") ?? [])];
     items()[0]?.focus();
 
@@ -57,7 +68,7 @@ export function AccountMenu() {
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, id]);
 
   // Пока сессия не прочитана, держим место, чтобы шапка не прыгала.
   if (!ready) return <span className="hidden h-9 w-24 md:block" aria-hidden />;

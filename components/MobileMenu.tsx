@@ -6,6 +6,8 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition
 import { createPortal } from "react-dom";
 import type { NavCategory } from "@/lib/navigation";
 import { supabase, useSession } from "@/lib/session";
+import { useTranslations } from "next-intl";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 /**
  * Мобильное меню (до 768 px): кнопка ☰ открывает шторку слева.
@@ -13,7 +15,7 @@ import { supabase, useSession } from "@/lib/session";
  * Пока шторка открыта, страница под ней не прокручивается, а фокус клавиатуры
  * не уходит из шторки.
  */
-export function MobileMenu({ categories }: { categories: NavCategory[] }) {
+export function MobileMenu({ categories, showSwitcher = false }: { categories: NavCategory[]; showSwitcher?: boolean }) {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -178,6 +180,7 @@ export function MobileMenu({ categories }: { categories: NavCategory[] }) {
           </nav>
 
           <MenuAccount />
+          {showSwitcher && <MenuLanguage />}
         </div>
       </div>,
       document.body,
@@ -187,6 +190,17 @@ export function MobileMenu({ categories }: { categories: NavCategory[] }) {
 }
 
 const noopSubscribe = () => () => {};
+
+// Последний блок шторки — переключатель языка; закреплён, виден без прокрутки.
+function MenuLanguage() {
+  const t = useTranslations("language");
+  return (
+    <div className="shrink-0 border-t border-paper/10 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <p className="pb-2 text-xs tracking-wide text-paper/60 uppercase">{t("label")}</p>
+      <LanguageSwitcher variant="segmented" />
+    </div>
+  );
+}
 
 // Низ шторки: вход и регистрация для гостя или разделы кабинета для вошедшего.
 function MenuAccount() {

@@ -1,18 +1,51 @@
 {
-  "common": { "siteName": "Зерно" },
-  "meta": { "title": "Зерно — кофе, чай и всё для заваривания" },
-  "header": { "catalog": "Каталог" },
-  "nav": { "home": "Главная" },
-  "search": { "placeholder": "Поиск" },
-  "catalog": { "title": "Каталог" },
-  "product": { "addToCart": "В корзину" },
-  "cart": { "title": "Корзина" },
-  "checkout": { "title": "Оформление заказа" },
-  "auth": { "signIn": "Войти" },
-  "account": { "title": "Личный кабинет" },
-  "order": { "number": "Заказ № {number}" },
-  "footer": { "forCustomers": "Покупателям" },
-  "errors": { "orderFailed": "Не удалось оформить заказ" },
-  "video": { "inRussian": "Видео на русском языке" },
-  "language": { "label": "Язык" }
+  "common": {
+    "siteName": "Зерно"
+  },
+  "meta": {
+    "title": "Зерно — кофе, чай и всё для заваривания"
+  },
+  "header": {
+    "catalog": "Каталог"
+  },
+  "nav": {
+    "home": "Главная"
+  },
+  "search": {
+    "placeholder": "Поиск"
+  },
+  "catalog": {
+    "title": "Каталог"
+  },
+  "product": {
+    "addToCart": "В корзину"
+  },
+  "cart": {
+    "title": "Корзина"
+  },
+  "checkout": {
+    "title": "Оформление заказа"
+  },
+  "auth": {
+    "signIn": "Войти"
+  },
+  "account": {
+    "title": "Личный кабинет"
+  },
+  "order": {
+    "number": "Заказ № {number}"
+  },
+  "footer": {
+    "forCustomers": "Покупателям"
+  },
+  "errors": {
+    "orderFailed": "Не удалось оформить заказ"
+  },
+  "video": {
+    "inRussian": "Видео на русском языке"
+  },
+  "language": {
+    "label": "Язык",
+    "button": "Язык: {name}"
+  }
 }
