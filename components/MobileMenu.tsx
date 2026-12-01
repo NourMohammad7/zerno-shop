@@ -22,6 +22,8 @@ export function MobileMenu({ categories, showSwitcher = false }: { categories: N
   const openerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const id = useId();
+  const t = useTranslations("header");
+  const tc = useTranslations("common");
   // Шторку рендерим порталом в body: шапка с backdrop-blur стала бы для неё
   // системой координат, и fixed-слой оказался бы высотой с шапку.
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -76,7 +78,7 @@ export function MobileMenu({ categories, showSwitcher = false }: { categories: N
       <button
         ref={openerRef}
         type="button"
-        aria-label="Открыть меню"
+        aria-label={t("openMenu")}
         aria-expanded={open}
         aria-controls={`${id}-menu`}
         onClick={() => setOpen(true)}
@@ -102,7 +104,7 @@ export function MobileMenu({ categories, showSwitcher = false }: { categories: N
           ref={panelRef}
           role="dialog"
           aria-modal="true"
-          aria-label="Меню магазина"
+          aria-label={t("shopMenu")}
           // Любая ссылка внутри шторки закрывает её — и смена страницы,
           // и переход внутри каталога (меняются только параметры адреса).
           onClick={(event) => {
@@ -119,7 +121,7 @@ export function MobileMenu({ categories, showSwitcher = false }: { categories: N
             <button
               ref={closeRef}
               type="button"
-              aria-label="Закрыть меню"
+              aria-label={t("closeMenu")}
               onClick={() => setOpen(false)}
               className="grid h-11 w-11 cursor-pointer place-items-center rounded-full transition hover:bg-paper/10"
             >
@@ -129,9 +131,9 @@ export function MobileMenu({ categories, showSwitcher = false }: { categories: N
             </button>
           </div>
 
-          <nav className="flex-1 overflow-y-auto overscroll-contain px-2 py-3" aria-label="Разделы">
+          <nav className="flex-1 overflow-y-auto overscroll-contain px-2 py-3" aria-label={t("sections")}>
             <Link href="/catalog" className="flex min-h-11 items-center rounded-xl px-3 text-base font-semibold hover:bg-paper/10">
-              Весь каталог
+              {tc("allCatalog")}
             </Link>
             <ul>
               {categories.map((category) => {
@@ -207,6 +209,7 @@ function MenuAccount() {
   const { ready, user } = useSession();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const tc = useTranslations("common");
 
   if (!ready) return <div className="h-28 shrink-0 border-t border-paper/10" aria-hidden />;
 
@@ -214,10 +217,10 @@ function MenuAccount() {
     return (
       <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-paper/10 p-4">
         <Link href="/login" className="btn min-h-11 bg-paper text-ink hover:bg-accent hover:text-paper">
-          Войти
+          {tc("signIn")}
         </Link>
         <Link href="/register" className="btn-outline min-h-11 border-paper/40 text-paper hover:border-paper">
-          Регистрация
+          {tc("register")}
         </Link>
       </div>
     );
@@ -225,10 +228,10 @@ function MenuAccount() {
 
   const name = String(user.user_metadata?.full_name ?? "").trim() || user.email;
   const links = [
-    { href: "/account", label: "Мои заказы" },
-    { href: "/account/favorites", label: "Избранное" },
-    { href: "/account/profile", label: "Настройки" },
-    ...(user.app_metadata?.role === "admin" ? [{ href: "/admin", label: "Админ-панель" }] : []),
+    { href: "/account", label: tc("myOrders") },
+    { href: "/account/favorites", label: tc("favorites") },
+    { href: "/account/profile", label: tc("settings") },
+    ...(user.app_metadata?.role === "admin" ? [{ href: "/admin", label: tc("adminPanel") }] : []),
   ];
 
   return (
@@ -251,7 +254,7 @@ function MenuAccount() {
         }
         className="flex min-h-11 w-full cursor-pointer items-center rounded-xl px-3 text-left text-sm font-semibold text-[#e8a87c] hover:bg-paper/10"
       >
-        {pending ? "Выходим…" : "Выйти"}
+        {pending ? tc("signingOut") : tc("signOut")}
       </button>
     </div>
   );

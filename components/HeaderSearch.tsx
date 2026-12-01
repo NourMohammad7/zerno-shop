@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { SearchBox } from "./SearchBox";
 
@@ -9,6 +10,7 @@ import { SearchBox } from "./SearchBox";
  */
 export function HeaderSearch() {
   const [open, setOpen] = useState(false);
+  const t = useTranslations("search");
 
   return (
     <>
@@ -19,7 +21,7 @@ export function HeaderSearch() {
 
       <button
         type="button"
-        aria-label={open ? "Закрыть поиск" : "Поиск"}
+        aria-label={open ? t("close") : t("open")}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="grid h-11 w-11 cursor-pointer place-items-center rounded-full transition hover:bg-ink/5 xl:hidden"

@@ -1,11 +1,12 @@
+import { getTranslations } from "next-intl/server";
 import { createClient } from "./supabase/server";
 
 export type NavItem = { label: string; href: string };
 // label — короткая подпись для шапки, name — полное название для шторки.
 export type NavCategory = NavItem & { slug: string; name: string; items: NavItem[] };
 
-// Короткие подписи для шапки; полное название категории — в шторке и каталоге.
-const SHORT_LABEL: Record<string, string> = { coffee: "Кофе" };
+// Короткие подписи для шапки (ключи nav.*); полное название — в шторке и каталоге.
+const SHORT_LABEL = { coffee: "coffeeShort" } as const;
 
 /**
  * Единый источник меню магазина: категории из базы и товары внутри них.
@@ -14,6 +15,7 @@ const SHORT_LABEL: Record<string, string> = { coffee: "Кофе" };
  */
 export async function getNavigation(): Promise<NavCategory[]> {
   const supabase = await createClient();
+  const t = await getTranslations("nav");
   const [{ data: categories }, { data: products }] = await Promise.all([
     supabase.from("categories").select("id, slug, name").order("sort"),
     supabase
@@ -26,10 +28,10 @@ export async function getNavigation(): Promise<NavCategory[]> {
   return (categories ?? []).map((category) => ({
     slug: category.slug,
     name: category.name,
-    label: SHORT_LABEL[category.slug] ?? category.name,
+    label: category.slug in SHORT_LABEL ? t(SHORT_LABEL[category.slug as keyof typeof SHORT_LABEL]) : category.name,
     href: `/catalog?category=${category.slug}`,
     items: [
-      { label: `Весь раздел «${category.name}»`, href: `/catalog?category=${category.slug}` },
+      { label: t("wholeSection", { name: category.name }), href: `/catalog?category=${category.slug}` },
       ...(products ?? [])
         .filter((p) => p.category_id === category.id)
         .map((p) => ({ label: p.name, href: `/product/${p.slug}` })),

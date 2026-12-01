@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 const NAMESPACES = [
   "common", "meta", "header", "nav", "search", "catalog", "product", "cart",
   "checkout", "auth", "account", "order", "footer", "errors", "video", "language",
+  // home — тексты главной страницы (дополнение к AD-4).
+  "home",
 ];
 const FILES = ["ru.json", "kk.json", "en.json"];
 const dir = process.argv[2]

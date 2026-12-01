@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { AccountMenu } from "@/components/AccountMenu";
 import { AdminLink } from "@/components/AdminLink";
 import { CartLink } from "@/components/CartLink";
@@ -12,6 +13,7 @@ import { getNavigation } from "@/lib/navigation";
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   // Один источник для шапки и мобильной шторки — категории и товары из базы.
   const categories = await getNavigation();
+  const t = await getTranslations();
   // До запуска языков переключатели видят только тестировщики (D-1).
   const showSwitcher = switcherVisible((await cookies()).get(PREVIEW_COOKIE)?.value);
 
@@ -26,7 +28,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             </Link>
           </div>
           <nav className="hidden items-center gap-5 text-sm font-semibold md:flex lg:gap-7">
-            <Link href="/catalog" className="nav-link hover:text-accent">Каталог</Link>
+            <Link href="/catalog" className="nav-link hover:text-accent">{t("header.catalog")}</Link>
             {categories.map((category) => (
               <Link key={category.slug} href={category.href} className="nav-link hover:text-accent">
                 {category.label}
@@ -54,9 +56,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             <div className="font-display text-xl font-bold text-ink">
               Зерно<span className="text-accent">.</span>
             </div>
-            <p className="mt-1">Свежая обжарка, листовой чай и всё для заваривания.</p>
+            <p className="mt-1">{t("common.tagline")}</p>
             <p className="mt-1 text-xs">
-              Фото:{" "}
+              {t("footer.photo")}{" "}
               <a href="https://unsplash.com" className="underline underline-offset-2 hover:text-ink" target="_blank" rel="noreferrer">
                 Unsplash
               </a>
@@ -64,9 +66,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           </div>
           <nav className="flex gap-6 font-semibold">
             {[
-              { href: "/catalog", label: "Каталог" },
-              { href: "/cart", label: "Корзина" },
-              { href: "/account", label: "Личный кабинет" },
+              { href: "/catalog", label: t("footer.catalog") },
+              { href: "/cart", label: t("footer.cart") },
+              { href: "/account", label: t("footer.account") },
             ].map((item) => (
               <Link key={item.href} href={item.href} className="nav-link hover:text-ink">
                 {item.label}

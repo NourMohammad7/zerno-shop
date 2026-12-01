@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { formatPrice } from "@/lib/format";
@@ -44,6 +45,8 @@ export function SearchBox({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const router = useRouter();
+  const t = useTranslations("search");
+  const tc = useTranslations("common");
   const rootRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const q = cleanQuery(query);
@@ -122,7 +125,7 @@ export function SearchBox({
 
   return (
     <div ref={rootRef} className="relative w-full">
-      <label htmlFor={`${id}-input`} className="sr-only">Поиск по магазину</label>
+      <label htmlFor={`${id}-input`} className="sr-only">{t("label")}</label>
       <div className="relative">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted">
           <circle cx="11" cy="11" r="7" />
@@ -138,7 +141,7 @@ export function SearchBox({
           aria-activedescendant={active >= 0 ? `${id}-opt-${active}` : undefined}
           autoComplete="off"
           autoFocus={autoFocus}
-          placeholder="Кофе, чай, вкус: карамель…"
+          placeholder={t("placeholder")}
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -156,14 +159,14 @@ export function SearchBox({
         >
           {hits.length === 0 ? (
             <p role="status" className="px-4 py-4 text-sm">
-              Ничего не найдено по запросу «{q}».{" "}
+              {t("nothing", { q })}{" "}
               <Link href="/catalog" onClick={() => go("/catalog")} className="font-semibold text-[#e8a87c] underline-offset-4 hover:underline">
-                Весь каталог
+                {tc("allCatalog")}
               </Link>
             </p>
           ) : (
             <>
-              <ul id={`${id}-list`} role="listbox" aria-label="Подсказки" className="max-h-[60vh] overflow-y-auto p-2">
+              <ul id={`${id}-list`} role="listbox" aria-label={t("suggestions")} className="max-h-[60vh] overflow-y-auto p-2">
                 {hits.map((hit, i) => (
                   <li key={hit.id} id={`${id}-opt-${i}`} role="option" aria-selected={i === active}>
                     <Link
@@ -181,7 +184,7 @@ export function SearchBox({
                         <span className="block truncate text-xs text-paper/60">{hit.subtitle}</span>
                       </span>
                       <span className="text-sm font-bold whitespace-nowrap text-[#e8a87c] tabular-nums">
-                        {hit.variants_count > 1 && <span className="font-normal text-paper/60">от </span>}
+                        {hit.variants_count > 1 && <span className="font-normal text-paper/60">{tc("from")} </span>}
                         {formatPrice(hit.price)}
                       </span>
                     </Link>
@@ -196,7 +199,7 @@ export function SearchBox({
                 }}
                 className="flex min-h-11 items-center justify-center border-t border-paper/10 text-sm font-semibold text-[#e8a87c] hover:bg-paper/5"
               >
-                Все результаты в каталоге
+                {t("allResults")}
               </Link>
             </>
           )}

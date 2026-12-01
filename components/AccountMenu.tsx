@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { supabase, useSession } from "@/lib/session";
 import { HEADER_MENU_EVENT } from "./LanguageSwitcher";
@@ -18,6 +19,8 @@ export function AccountMenu() {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+  const t = useTranslations("header");
+  const tc = useTranslations("common");
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -101,7 +104,7 @@ export function AccountMenu() {
             <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" strokeLinecap="round" />
           </svg>
         )}
-        <span className="hidden lg:inline">{user ? "Кабинет" : "Войти"}</span>
+        <span className="hidden lg:inline">{user ? t("account") : tc("signIn")}</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className={`transition-transform ${open ? "rotate-180" : ""}`}>
           <path d="M6 9l6 6 6-6" />
         </svg>
@@ -111,7 +114,7 @@ export function AccountMenu() {
         ref={menuRef}
         id={`${id}-menu`}
         role="menu"
-        aria-label={user ? "Меню аккаунта" : "Вход в аккаунт"}
+        aria-label={user ? t("accountMenu") : t("signInMenu")}
         hidden={!open}
         // Выбор пункта закрывает меню.
         onClick={(event) => {
@@ -122,11 +125,11 @@ export function AccountMenu() {
         {user ? (
           <>
             <p className="truncate px-3 pt-1 pb-2 text-xs text-paper/60">{name || user.email}</p>
-            <Link role="menuitem" href="/account" className={item}>Мои заказы</Link>
-            <Link role="menuitem" href="/account/favorites" className={item}>Избранное</Link>
-            <Link role="menuitem" href="/account/profile" className={item}>Настройки</Link>
+            <Link role="menuitem" href="/account" className={item}>{tc("myOrders")}</Link>
+            <Link role="menuitem" href="/account/favorites" className={item}>{tc("favorites")}</Link>
+            <Link role="menuitem" href="/account/profile" className={item}>{tc("settings")}</Link>
             {isAdmin && (
-              <Link role="menuitem" href="/admin" className={`${item} text-[#e8a87c]`}>Админ-панель</Link>
+              <Link role="menuitem" href="/admin" className={`${item} text-[#e8a87c]`}>{tc("adminPanel")}</Link>
             )}
             <div className="my-1 border-t border-paper/10" />
             <button
@@ -142,15 +145,15 @@ export function AccountMenu() {
                 })
               }
             >
-              {pending ? "Выходим…" : "Выйти"}
+              {pending ? tc("signingOut") : tc("signOut")}
             </button>
           </>
         ) : (
           <>
             <Link role="menuitem" href="/login" className="btn mb-1 min-h-11 w-full bg-accent outline-none hover:bg-paper hover:text-ink focus-visible:ring-2 focus-visible:ring-paper">
-              Войти
+              {tc("signIn")}
             </Link>
-            <Link role="menuitem" href="/register" className={item}>Создать аккаунт</Link>
+            <Link role="menuitem" href="/register" className={item}>{tc("createAccount")}</Link>
           </>
         )}
       </div>

@@ -1,47 +1,283 @@
 {
   "common": {
-    "siteName": "Zerno"
+    "siteName": "Зерно",
+    "tagline": "Freshly roasted coffee, loose-leaf tea and everything to brew them.",
+    "weight": {
+      "g": "{n} g",
+      "kg": "{n} kg"
+    },
+    "from": "from",
+    "less": "Fewer",
+    "more": "More",
+    "goToCatalog": "Go to the catalog",
+    "allCatalog": "All products",
+    "outOfStock": "Out of stock",
+    "left": "Only {count} left",
+    "newBadge": "New",
+    "favoriteAdd": "Add to favorites",
+    "favoriteRemove": "Remove from favorites",
+    "inFavorites": "In favorites",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "register": "Sign up",
+    "createAccount": "Create an account",
+    "show": "Show",
+    "hide": "Hide",
+    "adminPanel": "Admin panel",
+    "myOrders": "My orders",
+    "favorites": "Favorites",
+    "settings": "Settings"
   },
   "meta": {
-    "title": "Zerno — coffee, tea and everything for brewing"
+    "title": "Зерно — coffee, tea and everything to brew them",
+    "description": "Online shop for freshly roasted coffee, loose-leaf tea and brewing gear.",
+    "catalog": "Catalog",
+    "cart": "Cart",
+    "checkout": "Checkout",
+    "login": "Sign in",
+    "register": "Sign up",
+    "account": "My account",
+    "orders": "Orders",
+    "favorites": "Favorites",
+    "profile": "Profile",
+    "orderPlaced": "Order placed"
   },
   "header": {
-    "catalog": "Catalog"
+    "catalog": "Catalog",
+    "cart": "Cart",
+    "account": "Account",
+    "accountMenu": "Account menu",
+    "signInMenu": "Sign in to your account",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "shopMenu": "Shop menu",
+    "sections": "Sections"
   },
   "nav": {
-    "home": "Home"
+    "home": "Home",
+    "coffeeShort": "Coffee",
+    "wholeSection": "All of “{name}”"
   },
   "search": {
-    "placeholder": "Search"
+    "placeholder": "Coffee, tea, a flavor: caramel…",
+    "label": "Search the shop",
+    "open": "Search",
+    "close": "Close search",
+    "nothing": "Nothing found for “{q}”.",
+    "suggestions": "Suggestions",
+    "allResults": "All results in the catalog"
+  },
+  "home": {
+    "heroAlt": "A barista pouring milk into a cup",
+    "badge": "Freshly roasted every week",
+    "title": "A good cup starts <accent>with the bean</accent>",
+    "lead": "We roast in small batches, source tea from farms we trust and sell only what we brew ourselves.",
+    "toCatalog": "Browse the catalog",
+    "chooseCoffee": "Choose coffee",
+    "statProducts": "products in the catalog",
+    "statDelivery": "days delivery",
+    "statRoast": "days at most since roasting",
+    "marquee": {
+      "roast": "Fresh roast",
+      "tea": "Loose-leaf tea",
+      "delivery": "Delivery in 1–3 days",
+      "payment": "Pay on delivery",
+      "help": "Help choosing your beans",
+      "ceramics": "Handmade cups"
+    },
+    "weekPick": "Picks of the week",
+    "perks": {
+      "roastTitle": "Roasted every week",
+      "roastText": "We ship coffee no more than ten days after roasting.",
+      "deliveryTitle": "Delivery in 1–3 days",
+      "deliveryText": "By courier in the city or to a pickup point anywhere in the country.",
+      "helpTitle": "We help you choose",
+      "helpText": "We’ll suggest beans for your brewing method and taste."
+    }
   },
   "catalog": {
-    "title": "Catalog"
+    "title": "Catalog",
+    "all": "All products",
+    "queryPlaceholder": "Name or flavor",
+    "sortNew": "Newest first",
+    "sortCheap": "Price: low to high",
+    "sortExpensive": "Price: high to low",
+    "show": "Show",
+    "emptyTitle": "Nothing found",
+    "emptyText": "Try another search or category.",
+    "reset": "Clear filters",
+    "choose": "Choose"
   },
   "product": {
-    "addToCart": "Add to cart"
+    "addToCart": "Add to cart",
+    "added": "Added ✓",
+    "goToCart": "Go to cart",
+    "inStock": "In stock",
+    "leftPcs": "Only {count} left",
+    "weight": "Weight",
+    "grindTitle": "Grind",
+    "grindNote": "The grind doesn’t change the price. We grind on the day we ship.",
+    "cheaperBy": "Save {amount}",
+    "per100": "{price} per 100 g",
+    "grind": {
+      "beans": "Whole beans",
+      "espresso": "Espresso",
+      "filter": "Filter",
+      "turka": "Turkish (cezve)"
+    },
+    "related": "More from this category",
+    "gallery": "gallery",
+    "photos": "Photos: {name}",
+    "photoN": "{name}, photo {n}",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "thumbs": "Thumbnails",
+    "thumbN": "Photo {n}"
   },
   "cart": {
-    "title": "Cart"
+    "title": "Cart",
+    "emptyTitle": "Your cart is empty",
+    "emptyText": "Have a look at the catalog — there’s plenty to choose from.",
+    "pricesChanged": "Some prices have changed — the cart already shows the current prices.",
+    "priceUpdated": "Price updated",
+    "perItem": "{price} each",
+    "remove": "Remove",
+    "total": "Total",
+    "deliveryNote": "We’ll calculate delivery when we confirm your order.",
+    "checkout": "Check out",
+    "continue": "Continue shopping"
   },
   "checkout": {
-    "title": "Checkout"
+    "title": "Checkout",
+    "nothingTitle": "Nothing to check out",
+    "nothingText": "Add some products to your cart first.",
+    "signInHint": "<link>Sign in</link> to keep the order in your account and fill in your details automatically. Or check out as a guest.",
+    "name": "Name",
+    "phone": "Phone",
+    "emailOptional": "Email (optional)",
+    "address": "Delivery address",
+    "commentOptional": "Comment (optional)",
+    "submitting": "Placing your order…",
+    "submit": "Place order",
+    "payNote": "Pay on delivery. We’ll call you to confirm the order and the delivery time.",
+    "yourOrder": "Your order",
+    "total": "Total",
+    "editCart": "Edit cart"
   },
   "auth": {
-    "signIn": "Sign in"
+    "sideTitle": "Your own <em>coffee shop</em>",
+    "perkOrders": "Your order history and statuses",
+    "perkFavorites": "Favorites — save the coffee you want to come back to",
+    "perkAddress": "Your address and phone are filled in at checkout",
+    "loginTitle": "Welcome back",
+    "loginLead": "Sign in to see your orders and favorites.",
+    "noAccount": "No account yet?",
+    "registerLink": "Sign up",
+    "email": "Email",
+    "password": "Password",
+    "signingIn": "Signing in…",
+    "registerTitle": "Create an account",
+    "registerLead": "One minute — and your orders, favorites and address are always at hand.",
+    "nameLabel": "Your name",
+    "confirm": "Repeat password",
+    "consent": "I agree to the processing of my personal data to place and deliver orders",
+    "creating": "Creating your account…",
+    "haveAccount": "Already have an account?",
+    "checkEmailTitle": "Check your email",
+    "checkEmailText": "We sent an email to <b>{email}</b>. Follow the link in it to confirm your address and sign in. If it isn’t there, check your spam folder.",
+    "strength": {
+      "s0": "Too short",
+      "s1": "Weak",
+      "s2": "Fair",
+      "s3": "Good",
+      "s4": "Strong"
+    }
   },
   "account": {
-    "title": "Account"
+    "kicker": "My account",
+    "hello": "Hello, {name}",
+    "tabOrders": "Orders",
+    "tabFavorites": "Favorites",
+    "tabProfile": "Profile",
+    "noOrdersTitle": "No orders yet",
+    "noOrdersText": "Orders you place while signed in will appear here.",
+    "ordersCount": "Orders",
+    "spent": "Total spent",
+    "rubNote": "and {amount} — orders placed before the switch to tenge",
+    "repeat": "Order again",
+    "favEmptyTitle": "No favorites yet",
+    "favEmptyText": "Tap the heart on a product to save it here.",
+    "deliveryTitle": "Delivery details",
+    "deliveryLead": "We’ll fill them in at checkout.",
+    "passwordTitle": "Password",
+    "passwordLead": "At least 8 characters.",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Delivery address",
+    "saving": "Saving…",
+    "save": "Save",
+    "saved": "Saved",
+    "newPassword": "New password",
+    "confirm": "Repeat password",
+    "changing": "Changing…",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed"
   },
   "order": {
-    "number": "Order No. {number}"
+    "number": "Order No. {number}",
+    "progress": "Order progress",
+    "status": {
+      "new": "New",
+      "confirmed": "Confirmed",
+      "shipped": "Shipped",
+      "done": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "placedKicker": "Order placed",
+    "thanks": "Thank you!",
+    "placedText": "Your order number is <b>No. {number}</b>. We’ll call you shortly to confirm it and arrange delivery.",
+    "backToCatalog": "Back to the catalog"
   },
   "footer": {
-    "forCustomers": "For customers"
+    "photo": "Photos:",
+    "catalog": "Catalog",
+    "cart": "Cart",
+    "account": "My account"
   },
   "errors": {
-    "orderFailed": "Could not place the order"
+    "orderFailed": "We couldn’t place the order. Please try again.",
+    "priceChanged": "Prices have changed — check the new total and confirm the order again.",
+    "customerRequired": "Enter your name, phone and delivery address",
+    "cartEmpty": "Your cart is empty",
+    "cartTooLarge": "Too many lines in the order",
+    "qtyInvalid": "Invalid quantity",
+    "productUnavailable": "One of the products is no longer sold. Please update your cart",
+    "grindInvalid": "Unknown grind option",
+    "stockLow": "Only {stock} of “{name}” left in stock.",
+    "wrongCredentials": "Wrong email or password",
+    "emailNotConfirmed": "Please confirm your email first — we sent you a link.",
+    "linkExpired": "The link has expired or was already used. Try signing in.",
+    "userExists": "An account with this email already exists — try signing in",
+    "weakPassword": "This password is too easy to guess, please choose a stronger one",
+    "rateLimit": "Too many attempts. Wait a minute and try again.",
+    "registerFailed": "We couldn’t create your account. Please try again.",
+    "passwordTooShort": "The password must be at least {min} characters long",
+    "passwordsMismatch": "The passwords don’t match",
+    "passwordMin": "At least 8 characters",
+    "samePassword": "The new password is the same as the old one",
+    "weakPasswordShort": "The password is too simple",
+    "passwordChangeFailed": "We couldn’t change the password",
+    "nameRequired": "Enter your name",
+    "saveFailed": "We couldn’t save. Please try again."
   },
   "video": {
+    "kicker": "Video · 1.5 minutes",
+    "title": "How the shop works",
+    "text": "The catalog, the cart, signing up and your account with orders and favorites — a short look at how to choose coffee and place an order.",
+    "unsupported": "Your browser doesn’t support video.",
+    "download": "Download the video",
     "inRussian": "The video is in Russian"
   },
   "language": {
