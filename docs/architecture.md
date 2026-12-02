@@ -473,6 +473,10 @@ There are no open questions left for stage 7–8 architecture.
 - **AD-11:** categories have no edit form in the admin, so KK/EN names can be entered only for a new
   category; existing ones were filled by the 7.17 data script.
 
+- **UX-DR7, FR15:** superseded on 2026-12-02. The video tour now exists in each language
+  (`zerno-tour-<locale>.mp4`, picked by the active locale), so the «Видео на русском» note and the
+  `video.inRussian` key were removed.
+
 ## Deferred
 
 | Item | Why it can wait / revisit when |

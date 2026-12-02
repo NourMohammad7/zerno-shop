@@ -166,29 +166,20 @@ export default async function HomePage() {
             <p className="mt-4 leading-relaxed text-muted">{tv("text")}</p>
             <Link href="/register" className="btn mt-6">{tc("createAccount")}</Link>
           </div>
-          <figure>
+          {/* Тур записан на каждом языке: интерфейс и озвучка совпадают с языком сайта.
+              key — чтобы при смене языка плеер загрузил другой ролик. */}
           <video
+            key={locale}
             controls
             playsInline
             preload="none"
-            poster="/video/zerno-tour-poster.jpg"
+            poster={`/video/zerno-tour-${locale}-poster.jpg`}
             className="aspect-video w-full rounded-3xl border border-line bg-ink shadow-2xl shadow-ink/15"
           >
-            <source src="/video/zerno-tour.mp4" type="video/mp4" />
+            <source src={`/video/zerno-tour-${locale}.mp4`} type="video/mp4" />
             {tv("unsupported")}{" "}
-            <a href="/video/zerno-tour.mp4">{tv("download")}</a>
+            <a href={`/video/zerno-tour-${locale}.mp4`}>{tv("download")}</a>
           </video>
-          {/* Ролик озвучен по-русски: на ҚАЗ и EN предупреждаем об этом (UX-DR7). */}
-          {locale !== "ru" && (
-            <figcaption className="mt-3 flex items-center gap-2 text-sm text-muted">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 8v5M12 16.5v.5" strokeLinecap="round" />
-              </svg>
-              {tv("inRussian")}
-            </figcaption>
-          )}
-          </figure>
         </div>
       </section>
 

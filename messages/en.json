@@ -281,12 +281,11 @@
     "saveFailed": "We couldn’t save. Please try again."
   },
   "video": {
-    "kicker": "Video · 1.5 minutes",
+    "kicker": "Video · 2 minutes",
     "title": "How the shop works",
-    "text": "The catalog, the cart, signing up and your account with orders and favorites — a short look at how to choose coffee and place an order.",
+    "text": "Languages, the catalog, live search, choosing the weight and grind, the cart and checkout — a short look at how to use the shop.",
     "unsupported": "Your browser doesn’t support video.",
-    "download": "Download the video",
-    "inRussian": "The video is in Russian"
+    "download": "Download the video"
   },
   "language": {
     "label": "Language",
